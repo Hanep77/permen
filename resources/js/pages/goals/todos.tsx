@@ -1,10 +1,6 @@
-"use client";
+'use client';
 
-import { Link } from '@inertiajs/react';
-import { Plus } from 'lucide-react';
-import todos from '@/routes/todos';
 import goals from '@/routes/goals';
-import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
 import { CrudPagination, type Paginated } from '@/components/crud';
@@ -14,6 +10,7 @@ import {
     type TodoListTodo,
 } from '@/components/todos/todo-list-item';
 import { GoalLayout, type GoalSummary } from '@/components/goals/goal-layout';
+import { NewTodoButton } from '@/components/todos/todo-drawer';
 import type { BreadcrumbItem } from '@/types/navigation';
 
 interface Props {
@@ -22,10 +19,6 @@ interface Props {
 }
 
 export default function GoalTodos({ goal, todos: todosData }: Props) {
-    const createHref = todos.create.url({
-        query: { goal_id: goal.id },
-    });
-
     const breadcrumbs: BreadcrumbItem[] = [
         { title: 'Dashboard', href: '/dashboard' },
         { title: 'Goals', href: goals.index().url },
@@ -46,10 +39,10 @@ export default function GoalTodos({ goal, todos: todosData }: Props) {
             <Card>
                 <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-4">
                     <CardTitle>Todos</CardTitle>
-                    <Button as={Link} href={createHref}>
-                        <Plus className="size-4" />
-                        Add Todo
-                    </Button>
+                    <NewTodoButton
+                        preset={{ goal: { id: goal.id, title: goal.title } }}
+                        label="Add Todo"
+                    />
                 </CardHeader>
                 <CardContent>
                     {todosData.data.length === 0 ? (

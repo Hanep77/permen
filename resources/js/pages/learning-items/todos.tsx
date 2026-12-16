@@ -1,10 +1,6 @@
-"use client";
+'use client';
 
-import { Link } from '@inertiajs/react';
-import { Plus } from 'lucide-react';
-import todos from '@/routes/todos';
 import learningItems from '@/routes/learning-items';
-import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
 import { CrudPagination, type Paginated } from '@/components/crud';
@@ -17,6 +13,7 @@ import {
     LearningItemLayout,
     type LearningItemSummary,
 } from '@/components/learning-items/learning-item-layout';
+import { NewTodoButton } from '@/components/todos/todo-drawer';
 import type { BreadcrumbItem } from '@/types/navigation';
 
 interface Props {
@@ -28,10 +25,6 @@ export default function LearningItemTodos({
     learningItem,
     todos: todosData,
 }: Props) {
-    const createHref = todos.create.url({
-        query: { learning_item_id: learningItem.id },
-    });
-
     const breadcrumbs: BreadcrumbItem[] = [
         { title: 'Dashboard', href: '/dashboard' },
         { title: 'Learning Items', href: learningItems.index().url },
@@ -55,10 +48,15 @@ export default function LearningItemTodos({
             <Card>
                 <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-4">
                     <CardTitle>Todos</CardTitle>
-                    <Button as={Link} href={createHref}>
-                        <Plus className="size-4" />
-                        Add Todo
-                    </Button>
+                    <NewTodoButton
+                        preset={{
+                            learningItem: {
+                                id: learningItem.id,
+                                title: learningItem.title,
+                            },
+                        }}
+                        label="Add Todo"
+                    />
                 </CardHeader>
                 <CardContent>
                     {todosData.data.length === 0 ? (

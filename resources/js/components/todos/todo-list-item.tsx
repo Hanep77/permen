@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import { useEffect, useState } from 'react';
 import { Link, router } from '@inertiajs/react';
@@ -43,7 +43,10 @@ interface DueInfo {
 function dueInfo(dueDate: string, status: string): DueInfo {
     const due = startOfDay(new Date(dueDate));
     const today = startOfToday();
-    const formatted = new Date(dueDate).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+    const formatted = new Date(dueDate).toLocaleDateString(undefined, {
+        month: 'short',
+        day: 'numeric',
+    });
     const done = status === 'completed' || status === 'cancelled';
 
     if (done) {
@@ -126,10 +129,12 @@ export function TodoStatusToggle({
             onClick={handleToggle}
             disabled={pending}
             aria-pressed={isCompleted}
-            aria-label={isCompleted ? 'Mark as not completed' : 'Mark as completed'}
+            aria-label={
+                isCompleted ? 'Mark as not completed' : 'Mark as completed'
+            }
             title={isCompleted ? 'Mark as not completed' : 'Mark as completed'}
             className={cn(
-                'flex shrink-0 items-center justify-center rounded-full border-2 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:cursor-wait',
+                'focus-visible:ring-primary focus-visible:ring-offset-surface flex shrink-0 items-center justify-center rounded-full border-2 transition-all focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-wait',
                 size === 'md' ? 'size-6' : 'size-5',
                 isCompleted
                     ? 'border-primary bg-primary text-on-primary'
@@ -141,23 +146,41 @@ export function TodoStatusToggle({
             )}
         >
             {pending ? (
-                <Loader2 className={cn('animate-spin text-on-surface-variant', size === 'md' ? 'size-3.5' : 'size-3')} />
+                <Loader2
+                    className={cn(
+                        'text-on-surface-variant animate-spin',
+                        size === 'md' ? 'size-3.5' : 'size-3',
+                    )}
+                />
             ) : isCompleted ? (
-                <Check className={cn(size === 'md' ? 'size-3.5' : 'size-3')} strokeWidth={3} />
+                <Check
+                    className={cn(size === 'md' ? 'size-3.5' : 'size-3')}
+                    strokeWidth={3}
+                />
             ) : isInProgress ? (
-                <span className="size-2 rounded-full bg-primary" />
+                <span className="bg-primary size-2 rounded-full" />
             ) : null}
         </button>
     );
 }
 
-function RelatedPill({ href, dotClassName, children }: { href: string; dotClassName: string; children: React.ReactNode }) {
+function RelatedPill({
+    href,
+    dotClassName,
+    children,
+}: {
+    href: string;
+    dotClassName: string;
+    children: React.ReactNode;
+}) {
     return (
         <Link
             href={href}
-            className="inline-flex max-w-[160px] items-center gap-1.5 rounded-full bg-surface-container-high py-0.5 pr-2.5 pl-2 text-[11px] font-medium text-on-surface-variant transition-colors hover:bg-surface-container-highest"
+            className="bg-surface-container-high text-on-surface-variant hover:bg-surface-container-highest inline-flex max-w-[160px] items-center gap-1.5 rounded-full py-0.5 pr-2.5 pl-2 text-[11px] font-medium transition-colors"
         >
-            <span className={cn('size-1.5 shrink-0 rounded-full', dotClassName)} />
+            <span
+                className={cn('size-1.5 shrink-0 rounded-full', dotClassName)}
+            />
             <span className="truncate">{children}</span>
         </Link>
     );
@@ -166,7 +189,7 @@ function RelatedPill({ href, dotClassName, children }: { href: string; dotClassN
 function PriorityMeta({ priority }: { priority: string }) {
     if (priority === 'high') {
         return (
-            <span className="inline-flex items-center gap-1 font-medium text-error">
+            <span className="text-error inline-flex items-center gap-1 font-medium">
                 <Flag className="size-3" />
                 High
             </span>
@@ -174,8 +197,8 @@ function PriorityMeta({ priority }: { priority: string }) {
     }
     if (priority === 'medium') {
         return (
-            <span className="inline-flex items-center gap-1.5 text-tertiary">
-                <span className="size-1.5 rounded-full bg-tertiary" />
+            <span className="text-tertiary inline-flex items-center gap-1.5">
+                <span className="bg-tertiary size-1.5 rounded-full" />
                 Medium
             </span>
         );
@@ -184,10 +207,18 @@ function PriorityMeta({ priority }: { priority: string }) {
 }
 
 export function TodoList({ children }: { children: React.ReactNode }) {
-    return <ul className="divide-y divide-outline-variant">{children}</ul>;
+    return <ul className="divide-outline-variant divide-y">{children}</ul>;
 }
 
-export function TodoListItem({ todo }: { todo: TodoListTodo }) {
+export function TodoListItem({
+    todo,
+    selected = false,
+    onSelectChange,
+}: {
+    todo: TodoListTodo;
+    selected?: boolean;
+    onSelectChange?: (selected: boolean) => void;
+}) {
     const [status, setStatus] = useState(todo.status);
 
     useEffect(() => {
@@ -197,47 +228,77 @@ export function TodoListItem({ todo }: { todo: TodoListTodo }) {
     const isDone = status === 'completed' || status === 'cancelled';
     const due = dueInfo(todo.due_date, status);
     const showMeta =
-        todo.priority !== 'low' || todo.project !== null || todo.goal !== null || todo.learning_item !== null;
+        todo.priority !== 'low' ||
+        todo.project !== null ||
+        todo.goal !== null ||
+        todo.learning_item !== null;
 
     return (
         <li
             className={cn(
-                'group flex items-center gap-3 px-1 py-3 transition-colors first:pt-1 last:pb-1 hover:bg-on-surface/5 sm:rounded-xs',
+                'group hover:bg-on-surface/5 flex items-center gap-3 px-1 py-3 transition-colors first:pt-1 last:pb-1 sm:rounded-xs',
                 isDone && 'opacity-55',
             )}
         >
-            <TodoStatusToggle todoId={todo.id} status={status} onStatusChange={setStatus} />
+            {onSelectChange ? (
+                <input
+                    type="checkbox"
+                    checked={selected}
+                    onChange={(e) => onSelectChange(e.target.checked)}
+                    aria-label={`Select ${todo.title}`}
+                    className="accent-primary size-4 shrink-0"
+                />
+            ) : null}
+
+            <TodoStatusToggle
+                todoId={todo.id}
+                status={status}
+                onStatusChange={setStatus}
+            />
 
             <Link href={todos.show(todo.id).url} className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
                     <h3
                         className={cn(
-                            'truncate text-body-large text-on-surface',
-                            isDone && 'text-on-surface-variant line-through decoration-outline',
+                            'text-body-large text-on-surface truncate',
+                            isDone &&
+                                'text-on-surface-variant decoration-outline line-through',
                         )}
                     >
                         {todo.title}
                     </h3>
                     {status === 'in_progress' || status === 'cancelled' ? (
-                        <StatusBadge value={status} variants={statusVariants.todo} />
+                        <StatusBadge
+                            value={status}
+                            variants={statusVariants.todo}
+                        />
                     ) : null}
                 </div>
                 {showMeta ? (
                     <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs">
                         <PriorityMeta priority={todo.priority} />
                         {todo.project && (
-                            <RelatedPill href={projects.show(todo.project.id).url} dotClassName="bg-primary">
+                            <RelatedPill
+                                href={projects.show(todo.project.id).url}
+                                dotClassName="bg-primary"
+                            >
                                 {todo.project.title}
                             </RelatedPill>
                         )}
                         {todo.goal && (
-                            <RelatedPill href={goals.show(todo.goal.id).url} dotClassName="bg-secondary">
+                            <RelatedPill
+                                href={goals.show(todo.goal.id).url}
+                                dotClassName="bg-secondary"
+                            >
                                 {todo.goal.title}
                             </RelatedPill>
                         )}
                         {todo.learning_item && (
                             <RelatedPill
-                                href={learningItems.show(todo.learning_item.id).url}
+                                href={
+                                    learningItems.show(todo.learning_item.id)
+                                        .url
+                                }
                                 dotClassName="bg-tertiary"
                             >
                                 {todo.learning_item.title}
@@ -248,12 +309,19 @@ export function TodoListItem({ todo }: { todo: TodoListTodo }) {
             </Link>
 
             <div className="flex shrink-0 items-center gap-1">
-                <span className={cn('inline-flex items-center gap-1 text-body-small whitespace-nowrap', dueToneClass[due.tone])}>
-                    {due.tone === 'overdue' && <span className="size-1.5 animate-pulse rounded-full bg-error" />}
+                <span
+                    className={cn(
+                        'text-body-small inline-flex items-center gap-1 whitespace-nowrap',
+                        dueToneClass[due.tone],
+                    )}
+                >
+                    {due.tone === 'overdue' && (
+                        <span className="bg-error size-1.5 animate-pulse rounded-full" />
+                    )}
                     <Calendar className="size-3.5" />
                     {due.label}
                 </span>
-                <ChevronRight className="size-5 text-on-surface-variant opacity-30 transition-opacity group-hover:opacity-100 sm:opacity-0" />
+                <ChevronRight className="text-on-surface-variant size-5 opacity-30 transition-opacity group-hover:opacity-100 sm:opacity-0" />
             </div>
         </li>
     );

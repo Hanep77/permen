@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Concerns\AppliesIndexFilters;
 use App\Http\Requests\Goal\StoreGoalRequest;
 use App\Http\Requests\Goal\UpdateGoalRequest;
 use App\Models\Goal;
@@ -11,17 +12,24 @@ use Inertia\Response;
 
 class GoalController extends Controller
 {
+    use AppliesIndexFilters;
+
     public function index(): Response
     {
-        $goals = Goal::with('user')
-            ->where('user_id', request()->user()->id)
-            ->latest()
-            ->paginate(10)
-            ->withQueryString();
+        $filters = [
+            'search' => request()->string('search')->trim()->toString(),
+            'status' => request()->string('status')->toString(),
+        ];
+
+        $goalsQuery = Goal::with('user')->where('user_id', request()->user()->id);
+        $this->applySearchFilter($goalsQuery, $filters['search'], ['title', 'description']);
+        $this->applyExactFilter($goalsQuery, 'status', $filters['status']);
+
+        $goals = $goalsQuery->latest()->paginate(10)->withQueryString();
 
         return Inertia::render('goals/index', [
             'goals' => $goals,
-            'filters' => request()->only(['status', 'search']),
+            'filters' => $filters,
         ]);
     }
 

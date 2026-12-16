@@ -17,10 +17,10 @@ use Illuminate\Support\Carbon;
  * @property int|null $goal_id
  * @property int|null $learning_item_id
  * @property string $title
- * @property string $description
- * @property string $status
- * @property string $priority
- * @property Carbon $due_date
+ * @property string|null $description
+ * @property TodoStatus $status
+ * @property Priority $priority
+ * @property Carbon|null $due_date
  * @property Carbon|null $completed_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at

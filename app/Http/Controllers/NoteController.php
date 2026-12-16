@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Concerns\AppliesIndexFilters;
 use App\Http\Requests\Note\StoreNoteRequest;
 use App\Http\Requests\Note\UpdateNoteRequest;
 use App\Models\Goal;
@@ -13,20 +14,28 @@ use Inertia\Response;
 
 class NoteController extends Controller
 {
+    use AppliesIndexFilters;
+
     public function index(): Response
     {
-        $notes = Note::with(['project', 'goal', 'user'])
-            ->where('user_id', request()->user()->id)
-            ->when(request()->query('scope') !== 'all', function ($query) {
-                $query->whereNull('project_id')->whereNull('goal_id');
-            })
-            ->latest()
-            ->paginate(10)
-            ->withQueryString();
+        $filters = [
+            'search' => request()->string('search')->trim()->toString(),
+            'project_id' => request()->string('project_id')->toString(),
+            'goal_id' => request()->string('goal_id')->toString(),
+            'scope' => request()->string('scope')->toString(),
+        ];
+
+        $notesQuery = Note::with(['project', 'goal', 'user'])->where('user_id', request()->user()->id);
+        $this->applyScopeFilter($notesQuery, $filters['scope'], ['project_id', 'goal_id']);
+        $this->applySearchFilter($notesQuery, $filters['search'], ['title', 'content']);
+        $this->applyExactFilter($notesQuery, 'project_id', $filters['project_id']);
+        $this->applyExactFilter($notesQuery, 'goal_id', $filters['goal_id']);
+
+        $notes = $notesQuery->latest()->paginate(10)->withQueryString();
 
         return Inertia::render('notes/index', [
             'notes' => $notes,
-            'filters' => request()->only(['project_id', 'goal_id', 'search', 'scope']),
+            'filters' => $filters,
         ]);
     }
 

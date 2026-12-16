@@ -482,3 +482,30 @@
     border-color: var(--md-outline-variant) !important;
     margin: 1em 0;
 }
+
+/* ---- right-side sheet ---- */
+@keyframes sheet-slide-in {
+    from {
+        transform: translateX(100%);
+    }
+    to {
+        transform: translateX(0);
+    }
+}
+
+@keyframes sheet-fade-in {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+.animate-sheet-in {
+    animation: sheet-slide-in 240ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.animate-sheet-fade {
+    animation: sheet-fade-in 180ms ease-out;
+}

@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import type { BadgeProps } from '@/components/ui/badge';
 import type { FilterOption } from './types';
@@ -6,9 +6,7 @@ import type { FilterOption } from './types';
 type BadgeVariant = NonNullable<BadgeProps['variant']>;
 
 export function formatLabel(value: string): string {
-    return value
-        .replace(/_/g, ' ')
-        .replace(/\b\w/g, (l) => l.toUpperCase());
+    return value.replace(/_/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase());
 }
 
 export function variantFor(
@@ -86,8 +84,8 @@ export const priorityOptions: FilterOption[] = [
 ];
 
 export const scopeOptions: FilterOption[] = [
-    { value: 'independent', label: 'Independent' },
-    { value: 'all', label: 'All' },
+    { value: 'independent', label: 'Independent only' },
+    { value: 'all', label: 'All items' },
 ];
 
 export const resourceTypeOptions: FilterOption[] = [

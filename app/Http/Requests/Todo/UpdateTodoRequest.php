@@ -21,7 +21,7 @@ class UpdateTodoRequest extends FormRequest
             'goal_id' => ['nullable', Rule::exists('goals', 'id')->where('user_id', $this->user()->id)],
             'learning_item_id' => ['nullable', Rule::exists('learning_items', 'id')->where('user_id', $this->user()->id)],
             'title' => ['sometimes', 'required', 'string', 'max:100'],
-            'description' => ['sometimes', 'required', 'string'],
+            'description' => ['sometimes', 'nullable', 'string'],
             'status' => ['sometimes', 'required', Rule::in(TodoStatus::values())],
             'priority' => ['sometimes', 'required', Rule::in(Priority::values())],
             'due_date' => ['sometimes', 'required', 'date'],

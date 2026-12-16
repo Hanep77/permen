@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Concerns\AppliesIndexFilters;
 use App\Http\Requests\LearningItem\StoreLearningItemRequest;
 use App\Http\Requests\LearningItem\UpdateLearningItemRequest;
 use App\Models\Goal;
@@ -12,17 +13,24 @@ use Inertia\Response;
 
 class LearningItemController extends Controller
 {
+    use AppliesIndexFilters;
+
     public function index(): Response
     {
-        $learningItems = LearningItem::with(['user', 'goal'])
-            ->where('user_id', request()->user()->id)
-            ->latest()
-            ->paginate(10)
-            ->withQueryString();
+        $filters = [
+            'search' => request()->string('search')->trim()->toString(),
+            'type' => request()->string('type')->toString(),
+        ];
+
+        $learningItemsQuery = LearningItem::with(['user', 'goal'])->where('user_id', request()->user()->id);
+        $this->applySearchFilter($learningItemsQuery, $filters['search'], ['title', 'description']);
+        $this->applyExactFilter($learningItemsQuery, 'type', $filters['type']);
+
+        $learningItems = $learningItemsQuery->latest()->paginate(10)->withQueryString();
 
         return Inertia::render('learning-items/index', [
             'learningItems' => $learningItems,
-            'filters' => request()->only(['type', 'search']),
+            'filters' => $filters,
         ]);
     }
 

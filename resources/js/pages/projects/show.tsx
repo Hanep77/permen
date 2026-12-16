@@ -1,10 +1,9 @@
-"use client";
+'use client';
 
 import { Link } from '@inertiajs/react';
 import { Calendar, Clock, Plus, Target } from 'lucide-react';
 import notes from '@/routes/notes';
 import resources from '@/routes/resources';
-import todos from '@/routes/todos';
 import projects from '@/routes/projects';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -14,6 +13,7 @@ import {
     ProjectLayout,
     type ProjectSummary,
 } from '@/components/projects/project-layout';
+import { NewTodoButton } from '@/components/todos/todo-drawer';
 import type { BreadcrumbItem } from '@/types/navigation';
 
 interface Props {
@@ -70,19 +70,23 @@ export default function ProjectsShow({ project }: Props) {
                         <CardContent>
                             <div className="space-y-4">
                                 <div className="flex items-center justify-between">
-                                    <span className="text-sm text-on-surface-variant">
+                                    <span className="text-on-surface-variant text-sm">
                                         Current Status
                                     </span>
                                     <Badge
-                                        variant={getStatusVariant(project.status)}
+                                        variant={getStatusVariant(
+                                            project.status,
+                                        )}
                                         className="px-3 py-1 text-base"
                                     >
-                                        {project.status.charAt(0).toUpperCase() +
+                                        {project.status
+                                            .charAt(0)
+                                            .toUpperCase() +
                                             project.status.slice(1)}
                                     </Badge>
                                 </div>
                                 <div className="flex items-center justify-between">
-                                    <span className="text-sm text-on-surface-variant">
+                                    <span className="text-on-surface-variant text-sm">
                                         Start Date
                                     </span>
                                     <span className="text-sm font-medium">
@@ -93,7 +97,7 @@ export default function ProjectsShow({ project }: Props) {
                                     </span>
                                 </div>
                                 <div className="flex items-center justify-between">
-                                    <span className="text-sm text-on-surface-variant">
+                                    <span className="text-on-surface-variant text-sm">
                                         Target Date
                                     </span>
                                     <span className="text-sm font-medium">
@@ -105,7 +109,7 @@ export default function ProjectsShow({ project }: Props) {
                                 </div>
                                 {project.completed_at && (
                                     <div className="flex items-center justify-between">
-                                        <span className="text-sm text-on-surface-variant">
+                                        <span className="text-on-surface-variant text-sm">
                                             Completed At
                                         </span>
                                         <span className="text-sm font-medium">
@@ -146,17 +150,17 @@ export default function ProjectsShow({ project }: Props) {
                                 <Plus className="size-4" />
                                 Add Resource
                             </Button>
-                            <Button
+                            <NewTodoButton
+                                preset={{
+                                    project: {
+                                        id: project.id,
+                                        title: project.title,
+                                    },
+                                }}
                                 variant="outline"
-                                as={Link}
-                                href={todos.create.url({
-                                    query: { project_id: project.id },
-                                })}
+                                label="Add Todo"
                                 className="w-full justify-start"
-                            >
-                                <Plus className="size-4" />
-                                Add Todo
-                            </Button>
+                            />
                         </CardContent>
                     </Card>
                 </div>

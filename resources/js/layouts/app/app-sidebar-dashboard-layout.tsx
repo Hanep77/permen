@@ -8,6 +8,9 @@ import {
     Menu,
     X,
     PanelLeft,
+    Bell,
+    Check,
+    Search as SearchIcon,
     Mail,
     CircleCheck,
     SquareTerminal,
@@ -34,8 +37,37 @@ import todos from '@/routes/todos';
 import notes from '@/routes/notes';
 import resources from '@/routes/resources';
 import learningItems from '@/routes/learning-items';
+import search from '@/routes/search';
+import notificationsRoute from '@/routes/notifications';
 import type { AppLayoutProps, Navigation } from '@/types';
 import { extractHref } from '@/types/navigation';
+
+interface NotificationItem {
+    id: string;
+    title: string;
+    message: string;
+    lines: string[];
+    read_at: string | null;
+    created_at: string | null;
+}
+
+interface NotificationsPayload {
+    unread_count: number;
+    items: NotificationItem[];
+}
+
+function formatNotificationDate(value: string | null): string {
+    if (!value) {
+        return '';
+    }
+
+    return new Date(value).toLocaleString(undefined, {
+        month: 'short',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+    });
+}
 
 function isItemActive(itemHref: string, currentUrl: string): boolean {
     if (itemHref === '#') {
@@ -73,7 +105,11 @@ const navigation: Navigation = [
         items: [
             { title: 'Goals', href: goals.index(), icon: Target },
             { title: 'Habits', href: '#', icon: Repeat2 },
-            { title: 'Learning Items', href: learningItems.index(), icon: BookOpen },
+            {
+                title: 'Learning Items',
+                href: learningItems.index(),
+                icon: BookOpen,
+            },
             { title: 'Question Banks', href: '#', icon: FileQuestion },
         ],
     },
@@ -82,7 +118,11 @@ const navigation: Navigation = [
         items: [
             { title: 'Finance', href: '#', icon: Wallet },
             { title: 'People', href: '#', icon: Users },
-            { title: 'Opportunities', href: opportunities.index(), icon: Briefcase },
+            {
+                title: 'Opportunities',
+                href: opportunities.index(),
+                icon: Briefcase,
+            },
         ],
     },
     {
@@ -105,8 +145,33 @@ export default function AppSidebarDashboardLayout({
 }: AppLayoutProps) {
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
     const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+    const [searchQuery, setSearchQuery] = useState('');
+    const [notificationsOpen, setNotificationsOpen] = useState(false);
     const shouldBlurAfterBack = useRef(false);
-    const page = usePage();
+    const page = usePage<{
+        auth: { user: { name: string } };
+        notifications: NotificationsPayload | null;
+    }>();
+    const notifications = page.props.notifications;
+
+    const handleSearch = (event: React.FormEvent) => {
+        event.preventDefault();
+        const query = searchQuery.trim();
+
+        if (query === '') {
+            return;
+        }
+
+        router.get(search.index().url, { q: query });
+    };
+
+    const markAllRead = () => {
+        router.post(
+            notificationsRoute.readAll().url,
+            {},
+            { preserveScroll: true, preserveState: true },
+        );
+    };
 
     const goBack = () => {
         shouldBlurAfterBack.current = true;
@@ -120,7 +185,11 @@ export default function AppSidebarDashboardLayout({
             }
 
             const target = event.target as HTMLElement | null;
-            if (target?.closest('input, textarea, select, [contenteditable="true"]')) {
+            if (
+                target?.closest(
+                    'input, textarea, select, [contenteditable="true"]',
+                )
+            ) {
                 return;
             }
 
@@ -148,11 +217,12 @@ export default function AppSidebarDashboardLayout({
     }, []);
 
     return (
-        <div className="min-h-screen bg-surface text-on-surface">
+        <div className="bg-surface text-on-surface min-h-screen">
             {/* M3 modal + standard navigation drawer */}
             <aside
-                className={`fixed inset-y-0 left-0 z-50 flex flex-col rounded-r-lg bg-surface-container-low transition-all duration-300 ease-in-out ${isSidebarCollapsed ? 'w-20' : 'w-80'
-                    } ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}
+                className={`bg-surface-container-low fixed inset-y-0 left-0 z-50 flex flex-col rounded-r-lg transition-all duration-300 ease-in-out ${
+                    isSidebarCollapsed ? 'w-20' : 'w-80'
+                } ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}
                 aria-label="Sidebar"
             >
                 <div className="flex h-16 items-center justify-between px-4">
@@ -164,7 +234,7 @@ export default function AppSidebarDashboardLayout({
                         <AppLogo />
                     </Link>
                     <button
-                        className="rounded-full p-2 text-on-surface-variant transition hover:bg-on-surface/8 lg:hidden"
+                        className="text-on-surface-variant hover:bg-on-surface/8 rounded-full p-2 transition lg:hidden"
                         onClick={() => setIsSidebarOpen(false)}
                         aria-label="Close sidebar"
                     >
@@ -179,29 +249,36 @@ export default function AppSidebarDashboardLayout({
                     {navigation.map((section) => (
                         <div key={section.section_title} className="mb-2">
                             {!isSidebarCollapsed && (
-                                <div className="px-4 pt-2 pb-1 text-title-small capitalize text-on-surface-variant">
+                                <div className="text-title-small text-on-surface-variant px-4 pt-2 pb-1 capitalize">
                                     {section.section_title}
                                 </div>
                             )}
                             {section.items.map((item) => {
                                 const itemHref = extractHref(item.href);
-                                const isActive = isItemActive(itemHref, page.url);
+                                const isActive = isItemActive(
+                                    itemHref,
+                                    page.url,
+                                );
                                 const isDisabled = item.href == '#';
                                 return (
                                     <Link
                                         key={item.title}
                                         href={item.href}
-                                        className={`flex h-14 items-center gap-3 rounded-full px-4 text-label-large transition-colors ${isSidebarCollapsed
-                                            ? 'justify-center'
-                                            : 'justify-start'
-                                            } ${isActive
+                                        className={`text-label-large flex h-14 items-center gap-3 rounded-full px-4 transition-colors ${
+                                            isSidebarCollapsed
+                                                ? 'justify-center'
+                                                : 'justify-start'
+                                        } ${
+                                            isActive
                                                 ? 'bg-secondary-container text-on-secondary-container'
                                                 : isDisabled
-                                                    ? 'cursor-default text-on-surface/40'
-                                                    : 'text-on-surface-variant hover:bg-on-surface/8'
-                                            }`}
+                                                  ? 'text-on-surface/40 cursor-default'
+                                                  : 'text-on-surface-variant hover:bg-on-surface/8'
+                                        }`}
                                         title={
-                                            isSidebarCollapsed ? item.title : undefined
+                                            isSidebarCollapsed
+                                                ? item.title
+                                                : undefined
                                         }
                                     >
                                         {item.icon && (
@@ -211,7 +288,9 @@ export default function AppSidebarDashboardLayout({
                                             />
                                         )}
                                         {!isSidebarCollapsed && (
-                                            <span className="truncate">{item.title}</span>
+                                            <span className="truncate">
+                                                {item.title}
+                                            </span>
                                         )}
                                     </Link>
                                 );
@@ -225,24 +304,33 @@ export default function AppSidebarDashboardLayout({
                         href={logout()}
                         method="post"
                         as="button"
-                        className={`flex h-14 w-full items-center gap-3 rounded-full px-4 text-label-large text-on-surface-variant transition-colors hover:bg-on-surface/8 ${isSidebarCollapsed ? 'justify-center' : 'justify-start'
-                            }`}
+                        className={`text-label-large text-on-surface-variant hover:bg-on-surface/8 flex h-14 w-full items-center gap-3 rounded-full px-4 transition-colors ${
+                            isSidebarCollapsed
+                                ? 'justify-center'
+                                : 'justify-start'
+                        }`}
                         title={isSidebarCollapsed ? 'Log out' : undefined}
                     >
-                        <LogOut className="size-6 shrink-0" aria-hidden="true" />
+                        <LogOut
+                            className="size-6 shrink-0"
+                            aria-hidden="true"
+                        />
                         {!isSidebarCollapsed && <span>Log out</span>}
                     </Link>
                 </div>
             </aside>
 
             <div
-                className={`transition-all duration-300 ease-in-out ${isSidebarOpen || isSidebarCollapsed ? 'lg:pl-20' : 'lg:pl-80'
-                    }`}
+                className={`transition-all duration-300 ease-in-out ${
+                    isSidebarOpen || isSidebarCollapsed
+                        ? 'lg:pl-20'
+                        : 'lg:pl-80'
+                }`}
             >
                 {/* M3 small top app bar */}
-                <header className="sticky top-0 z-40 flex h-16 items-center gap-2 bg-surface-container px-4 text-on-surface lg:px-6">
+                <header className="bg-surface-container text-on-surface sticky top-0 z-40 flex h-16 items-center gap-2 px-4 lg:px-6">
                     <button
-                        className="rounded-full p-2 text-on-surface-variant transition hover:bg-on-surface/8 lg:hidden"
+                        className="text-on-surface-variant hover:bg-on-surface/8 rounded-full p-2 transition lg:hidden"
                         onClick={() => setIsSidebarOpen(true)}
                         aria-label="Open sidebar"
                     >
@@ -250,28 +338,150 @@ export default function AppSidebarDashboardLayout({
                     </button>
 
                     <button
-                        className="hidden rounded-full p-2 text-on-surface-variant transition hover:bg-on-surface/8 lg:block"
-                        onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
+                        className="text-on-surface-variant hover:bg-on-surface/8 hidden rounded-full p-2 transition lg:block"
+                        onClick={() =>
+                            setIsSidebarCollapsed(!isSidebarCollapsed)
+                        }
                         aria-label="Toggle sidebar"
                     >
                         <PanelLeft className="size-5" />
                     </button>
 
                     <button
-                        className="rounded-full p-2 text-on-surface-variant transition hover:bg-on-surface/8"
+                        className="text-on-surface-variant hover:bg-on-surface/8 rounded-full p-2 transition"
                         onClick={goBack}
                         aria-label="Go back"
                     >
                         <ArrowLeft className="size-5" />
                     </button>
 
+                    <form
+                        onSubmit={handleSearch}
+                        className="relative ml-2 hidden min-w-0 flex-1 md:block md:max-w-md"
+                    >
+                        <SearchIcon className="text-on-surface-variant pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" />
+                        <input
+                            value={searchQuery}
+                            onChange={(event) =>
+                                setSearchQuery(event.target.value)
+                            }
+                            placeholder="Search everything..."
+                            aria-label="Search everything"
+                            className="bg-surface-container-highest text-body-medium text-on-surface placeholder:text-on-surface-variant/70 focus:ring-primary h-10 w-full rounded-full pr-4 pl-10 outline-none focus:ring-2"
+                        />
+                    </form>
+                    <Link
+                        href={search.index().url}
+                        className="text-on-surface-variant hover:bg-on-surface/8 rounded-full p-2 transition md:hidden"
+                        aria-label="Search"
+                    >
+                        <SearchIcon className="size-5" />
+                    </Link>
                     <div className="flex-1" />
-                    <div className="flex items-center gap-3">
-                        <span className="hidden text-body-medium text-on-surface-variant sm:inline">
+                    <div className="flex items-center gap-2 sm:gap-3">
+                        <div className="relative">
+                            <button
+                                type="button"
+                                onClick={() =>
+                                    setNotificationsOpen((open) => !open)
+                                }
+                                className="text-on-surface-variant hover:bg-on-surface/8 relative rounded-full p-2 transition"
+                                aria-label="Notifications"
+                                aria-expanded={notificationsOpen}
+                            >
+                                <Bell className="size-5" />
+                                {notifications &&
+                                notifications.unread_count > 0 ? (
+                                    <span className="bg-error text-on-error absolute top-0.5 right-0.5 flex size-4 items-center justify-center rounded-full text-[10px] font-medium">
+                                        {notifications.unread_count > 9
+                                            ? '9+'
+                                            : notifications.unread_count}
+                                    </span>
+                                ) : null}
+                            </button>
+                            {notificationsOpen ? (
+                                <div className="border-outline-variant bg-surface-container-high shadow-elevation-2 absolute right-0 z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-md border">
+                                    <div className="border-outline-variant flex items-center justify-between border-b px-4 py-3">
+                                        <span className="text-title-small text-on-surface">
+                                            Notifications
+                                        </span>
+                                        <button
+                                            type="button"
+                                            onClick={markAllRead}
+                                            disabled={
+                                                !notifications ||
+                                                notifications.unread_count === 0
+                                            }
+                                            className="text-label-medium text-primary hover:bg-primary/8 inline-flex items-center gap-1 rounded-full px-2 py-1 transition-colors disabled:opacity-40 disabled:hover:bg-transparent"
+                                        >
+                                            <Check className="size-3.5" />
+                                            Mark all read
+                                        </button>
+                                    </div>
+                                    <div className="max-h-96 overflow-y-auto">
+                                        {!notifications ||
+                                        notifications.items.length === 0 ? (
+                                            <p className="text-body-medium text-on-surface-variant px-4 py-6 text-center">
+                                                No notifications yet.
+                                            </p>
+                                        ) : (
+                                            notifications.items.map((item) => (
+                                                <div
+                                                    key={item.id}
+                                                    className={`border-outline-variant space-y-1 border-b px-4 py-3 last:border-b-0 ${
+                                                        item.read_at
+                                                            ? 'opacity-70'
+                                                            : ''
+                                                    }`}
+                                                >
+                                                    <div className="flex items-center justify-between gap-2">
+                                                        <p className="text-label-large text-on-surface">
+                                                            {item.title}
+                                                        </p>
+                                                        {!item.read_at ? (
+                                                            <span className="bg-primary size-2 shrink-0 rounded-full" />
+                                                        ) : null}
+                                                    </div>
+                                                    <p className="text-body-small text-on-surface-variant">
+                                                        {item.message}
+                                                    </p>
+                                                    {item.lines.length > 0 ? (
+                                                        <ul className="text-body-small text-on-surface-variant list-disc space-y-0.5 pl-4">
+                                                            {item.lines.map(
+                                                                (
+                                                                    line,
+                                                                    index,
+                                                                ) => (
+                                                                    <li
+                                                                        key={
+                                                                            index
+                                                                        }
+                                                                    >
+                                                                        {line}
+                                                                    </li>
+                                                                ),
+                                                            )}
+                                                        </ul>
+                                                    ) : null}
+                                                    <p className="text-label-small text-on-surface-variant/70">
+                                                        {formatNotificationDate(
+                                                            item.created_at,
+                                                        )}
+                                                    </p>
+                                                </div>
+                                            ))
+                                        )}
+                                    </div>
+                                </div>
+                            ) : null}
+                        </div>
+                        <span className="text-body-medium text-on-surface-variant hidden sm:inline">
                             {page.props.auth.user?.name}
                         </span>
-                        <span className="flex size-10 items-center justify-center rounded-full bg-primary text-label-large text-on-primary">
-                            {page.props.auth.user?.name?.charAt(0)?.toUpperCase() ?? '?'}
+                        <span className="bg-primary text-label-large text-on-primary flex size-10 items-center justify-center rounded-full">
+                            {page.props.auth.user?.name
+                                ?.charAt(0)
+                                ?.toUpperCase() ?? '?'}
                         </span>
                     </div>
                 </header>
@@ -279,9 +489,12 @@ export default function AppSidebarDashboardLayout({
                 <main className="bg-surface p-4 sm:p-6 lg:p-8">
                     {breadcrumbs && breadcrumbs.length > 0 && (
                         <nav className="mb-6" aria-label="Breadcrumb">
-                            <ol className="flex items-center gap-2 text-body-small text-on-surface-variant">
+                            <ol className="text-body-small text-on-surface-variant flex items-center gap-2">
                                 {breadcrumbs.map((crumb, index) => (
-                                    <li key={crumb.title} className="flex items-center gap-2">
+                                    <li
+                                        key={crumb.title}
+                                        className="flex items-center gap-2"
+                                    >
                                         {index > 0 && (
                                             <span
                                                 className="text-outline"
@@ -291,13 +504,13 @@ export default function AppSidebarDashboardLayout({
                                             </span>
                                         )}
                                         {index === breadcrumbs.length - 1 ? (
-                                            <span className="font-medium text-on-surface">
+                                            <span className="text-on-surface font-medium">
                                                 {crumb.title}
                                             </span>
                                         ) : (
                                             <Link
                                                 href={crumb.href}
-                                                className="rounded-xs hover:text-primary"
+                                                className="hover:text-primary rounded-xs"
                                             >
                                                 {crumb.title}
                                             </Link>
@@ -313,7 +526,7 @@ export default function AppSidebarDashboardLayout({
 
             {isSidebarOpen && (
                 <div
-                    className="fixed inset-0 z-40 bg-scrim/40 lg:hidden"
+                    className="bg-scrim/40 fixed inset-0 z-40 lg:hidden"
                     onClick={() => setIsSidebarOpen(false)}
                     aria-hidden="true"
                 />

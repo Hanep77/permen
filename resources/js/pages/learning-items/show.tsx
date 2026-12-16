@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import { Link } from '@inertiajs/react';
 import {
@@ -13,7 +13,6 @@ import {
 } from 'lucide-react';
 import learningItems from '@/routes/learning-items';
 import resources from '@/routes/resources';
-import todos from '@/routes/todos';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -22,6 +21,7 @@ import {
     LearningItemLayout,
     type LearningItemSummary,
 } from '@/components/learning-items/learning-item-layout';
+import { NewTodoButton } from '@/components/todos/todo-drawer';
 import type { BreadcrumbItem } from '@/types/navigation';
 
 interface Props {
@@ -102,7 +102,7 @@ export default function LearningItemsShow({ learningItem }: Props) {
                         <CardContent>
                             <div className="space-y-4">
                                 <div className="flex items-center justify-between">
-                                    <span className="text-sm text-on-surface-variant">
+                                    <span className="text-on-surface-variant text-sm">
                                         Current Status
                                     </span>
                                     <Badge
@@ -119,7 +119,7 @@ export default function LearningItemsShow({ learningItem }: Props) {
                                     </Badge>
                                 </div>
                                 <div className="flex items-center justify-between">
-                                    <span className="text-sm text-on-surface-variant">
+                                    <span className="text-on-surface-variant text-sm">
                                         Type
                                     </span>
                                     <span className="inline-flex items-center gap-1.5 text-sm font-medium">
@@ -128,7 +128,7 @@ export default function LearningItemsShow({ learningItem }: Props) {
                                     </span>
                                 </div>
                                 <div className="flex items-center justify-between">
-                                    <span className="text-sm text-on-surface-variant">
+                                    <span className="text-on-surface-variant text-sm">
                                         Started
                                     </span>
                                     <span className="text-sm font-medium">
@@ -140,7 +140,7 @@ export default function LearningItemsShow({ learningItem }: Props) {
                                 </div>
                                 {learningItem.completed_at && (
                                     <div className="flex items-center justify-between">
-                                        <span className="text-sm text-on-surface-variant">
+                                        <span className="text-on-surface-variant text-sm">
                                             Completed
                                         </span>
                                         <span className="text-sm font-medium">
@@ -160,18 +160,16 @@ export default function LearningItemsShow({ learningItem }: Props) {
                             <CardTitle>Quick Actions</CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-3">
-                            <Button
-                                as={Link}
-                                href={todos.create.url({
-                                    query: {
-                                        learning_item_id: learningItem.id,
+                            <NewTodoButton
+                                preset={{
+                                    learningItem: {
+                                        id: learningItem.id,
+                                        title: learningItem.title,
                                     },
-                                })}
+                                }}
+                                label="Add Todo"
                                 className="w-full justify-start"
-                            >
-                                <Plus className="size-4" />
-                                Add Todo
-                            </Button>
+                            />
                             <Button
                                 variant="outline"
                                 as={Link}

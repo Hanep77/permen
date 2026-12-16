@@ -17,9 +17,9 @@ use Illuminate\Support\Carbon;
  * @property int|null $goal_id
  * @property string $title
  * @property string $description
- * @property string $type
- * @property Carbon $start_at
- * @property Carbon $completed_at
+ * @property LearningItemType $type
+ * @property Carbon|null $start_at
+ * @property Carbon|null $completed_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read User $user

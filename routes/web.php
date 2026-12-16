@@ -1,18 +1,24 @@
 <?php
 
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GoalController;
 use App\Http\Controllers\LearningItemController;
 use App\Http\Controllers\NoteController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OpportunityController;
 use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\QuickAddTodoController;
 use App\Http\Controllers\ResourceController;
+use App\Http\Controllers\SearchController;
 use App\Http\Controllers\TodoController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard')->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::inertia('dashboard', 'dashboard')->name('dashboard');
+    Route::get('dashboard', DashboardController::class)->name('dashboard');
+    Route::get('search', SearchController::class)->name('search.index');
+    Route::post('notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.read-all');
 
     Route::resource('goals', GoalController::class);
     Route::get('goals/{goal}/projects', [GoalController::class, 'projects'])->name('goals.projects');
@@ -21,12 +27,20 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('goals/{goal}/resources', [GoalController::class, 'resources'])->name('goals.resources');
     Route::get('goals/{goal}/todos', [GoalController::class, 'todos'])->name('goals.todos');
     Route::get('goals/{goal}/learning-items', [GoalController::class, 'learningItems'])->name('goals.learning-items');
+
     Route::resource('projects', ProjectController::class);
     Route::get('projects/{project}/notes', [ProjectController::class, 'notes'])->name('projects.notes');
     Route::get('projects/{project}/resources', [ProjectController::class, 'resources'])->name('projects.resources');
     Route::get('projects/{project}/todos', [ProjectController::class, 'todos'])->name('projects.todos');
+
+    Route::post('opportunities/{opportunity}/convert', [OpportunityController::class, 'convert'])->name('opportunities.convert');
     Route::resource('opportunities', OpportunityController::class);
+
+    Route::get('todos/options', [TodoController::class, 'options'])->name('todos.options');
+    Route::post('todos/quick', QuickAddTodoController::class)->name('todos.quick');
+    Route::post('todos/bulk', [TodoController::class, 'bulkUpdate'])->name('todos.bulk');
     Route::resource('todos', TodoController::class);
+
     Route::resource('notes', NoteController::class);
     Route::resource('resources', ResourceController::class);
     Route::resource('learning-items', LearningItemController::class)->names('learning-items');

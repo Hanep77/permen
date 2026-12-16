@@ -17,9 +17,9 @@ use Illuminate\Support\Carbon;
  * @property int $user_id
  * @property string $title
  * @property string $description
- * @property string $status
- * @property Carbon $start_date
- * @property Carbon $target_date
+ * @property GoalStatus $status
+ * @property Carbon|null $start_date
+ * @property Carbon|null $target_date
  * @property Carbon|null $completed_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -30,6 +30,9 @@ use Illuminate\Support\Carbon;
  * @property-read Collection<int, \App\Models\Resource> $resources
  * @property-read Collection<int, Todo> $todos
  * @property-read Collection<int, LearningItem> $learningItems
+ * @property-read int $projects_count
+ * @property-read int $todos_count
+ * @property-read int $completed_todos_count
  *
  * @method static \Database\Factories\GoalFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<\App\Models\Goal> whereUserId($value)

@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import { Head } from '@inertiajs/react';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
@@ -12,9 +12,11 @@ interface CrudIndexLayoutProps {
     description: string;
     createHref: string;
     createLabel: string;
+    createAction?: React.ReactNode;
     emptyTitle: string;
     emptyDescription: string;
     emptyActionLabel: string;
+    emptyActionOnClick?: () => void;
     isEmpty: boolean;
     filterBar: React.ReactNode;
     paginationLinks: PaginationLink[];
@@ -26,9 +28,11 @@ export function CrudIndexLayout({
     description,
     createHref,
     createLabel,
+    createAction,
     emptyTitle,
     emptyDescription,
     emptyActionLabel,
+    emptyActionOnClick,
     isEmpty,
     filterBar,
     paginationLinks,
@@ -43,6 +47,7 @@ export function CrudIndexLayout({
                     description={description}
                     createHref={createHref}
                     createLabel={createLabel}
+                    createAction={createAction}
                 />
                 <Card>
                     <CardHeader className="pb-3">{filterBar}</CardHeader>
@@ -51,7 +56,11 @@ export function CrudIndexLayout({
                             <EmptyState
                                 title={emptyTitle}
                                 description={emptyDescription}
-                                action={{ label: emptyActionLabel, href: createHref }}
+                                action={{
+                                    label: emptyActionLabel,
+                                    href: createHref,
+                                    onClick: emptyActionOnClick,
+                                }}
                             />
                         ) : (
                             children

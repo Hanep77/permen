@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import { Link } from '@inertiajs/react';
 import { Calendar, Clock, Plus, Target } from 'lucide-react';
@@ -7,13 +7,13 @@ import projects from '@/routes/projects';
 import opportunities from '@/routes/opportunities';
 import notes from '@/routes/notes';
 import resources from '@/routes/resources';
-import todos from '@/routes/todos';
 import learningItems from '@/routes/learning-items';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { MarkdownContent } from '@/components/ui/markdown-content';
 import { GoalLayout, type GoalSummary } from '@/components/goals/goal-layout';
+import { NewTodoButton } from '@/components/todos/todo-drawer';
 import type { BreadcrumbItem } from '@/types/navigation';
 
 interface Props {
@@ -70,7 +70,7 @@ export default function GoalsShow({ goal }: Props) {
                         <CardContent>
                             <div className="space-y-4">
                                 <div className="flex items-center justify-between">
-                                    <span className="text-sm text-on-surface-variant">
+                                    <span className="text-on-surface-variant text-sm">
                                         Current Status
                                     </span>
                                     <Badge
@@ -82,7 +82,7 @@ export default function GoalsShow({ goal }: Props) {
                                     </Badge>
                                 </div>
                                 <div className="flex items-center justify-between">
-                                    <span className="text-sm text-on-surface-variant">
+                                    <span className="text-on-surface-variant text-sm">
                                         Start Date
                                     </span>
                                     <span className="text-sm font-medium">
@@ -93,7 +93,7 @@ export default function GoalsShow({ goal }: Props) {
                                     </span>
                                 </div>
                                 <div className="flex items-center justify-between">
-                                    <span className="text-sm text-on-surface-variant">
+                                    <span className="text-on-surface-variant text-sm">
                                         Target Date
                                     </span>
                                     <span className="text-sm font-medium">
@@ -105,7 +105,7 @@ export default function GoalsShow({ goal }: Props) {
                                 </div>
                                 {goal.completed_at && (
                                     <div className="flex items-center justify-between">
-                                        <span className="text-sm text-on-surface-variant">
+                                        <span className="text-on-surface-variant text-sm">
                                             Completed At
                                         </span>
                                         <span className="text-sm font-medium">
@@ -168,17 +168,14 @@ export default function GoalsShow({ goal }: Props) {
                                 <Plus className="size-4" />
                                 Add Resource
                             </Button>
-                            <Button
+                            <NewTodoButton
+                                preset={{
+                                    goal: { id: goal.id, title: goal.title },
+                                }}
                                 variant="outline"
-                                as={Link}
-                                href={todos.create.url({
-                                    query: { goal_id: goal.id },
-                                })}
+                                label="Add Todo"
                                 className="w-full justify-start"
-                            >
-                                <Plus className="size-4" />
-                                Add Todo
-                            </Button>
+                            />
                             <Button
                                 variant="outline"
                                 as={Link}

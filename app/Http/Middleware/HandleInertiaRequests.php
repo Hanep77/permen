@@ -42,6 +42,30 @@ class HandleInertiaRequests extends Middleware
                 'user' => $request->user(),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+            'notifications' => function () use ($request): ?array {
+                $user = $request->user();
+
+                if ($user === null) {
+                    return null;
+                }
+
+                return [
+                    'unread_count' => $user->unreadNotifications()->count(),
+                    'items' => $user->notifications()
+                        ->latest()
+                        ->limit(10)
+                        ->get()
+                        ->map(fn ($notification): array => [
+                            'id' => $notification->id,
+                            'title' => $notification->data['title'] ?? 'Reminder',
+                            'message' => $notification->data['message'] ?? '',
+                            'lines' => $notification->data['lines'] ?? [],
+                            'read_at' => $notification->read_at?->toIso8601String(),
+                            'created_at' => $notification->created_at?->toIso8601String(),
+                        ])
+                        ->all(),
+                ];
+            },
         ];
     }
 }

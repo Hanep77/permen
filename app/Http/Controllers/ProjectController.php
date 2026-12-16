@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Concerns\AppliesIndexFilters;
 use App\Enums\GoalStatus;
 use App\Http\Requests\Project\StoreProjectRequest;
 use App\Http\Requests\Project\UpdateProjectRequest;
@@ -13,17 +14,26 @@ use Inertia\Response;
 
 class ProjectController extends Controller
 {
+    use AppliesIndexFilters;
+
     public function index(): Response
     {
-        $projects = Project::with(['goal', 'user'])
-            ->where('user_id', request()->user()->id)
-            ->latest()
-            ->paginate(10)
-            ->withQueryString();
+        $filters = [
+            'search' => request()->string('search')->trim()->toString(),
+            'status' => request()->string('status')->toString(),
+            'goal_id' => request()->string('goal_id')->toString(),
+        ];
+
+        $projectsQuery = Project::with(['goal', 'user'])->where('user_id', request()->user()->id);
+        $this->applySearchFilter($projectsQuery, $filters['search'], ['title', 'description']);
+        $this->applyExactFilter($projectsQuery, 'status', $filters['status']);
+        $this->applyExactFilter($projectsQuery, 'goal_id', $filters['goal_id']);
+
+        $projects = $projectsQuery->latest()->paginate(10)->withQueryString();
 
         return Inertia::render('projects/index', [
             'projects' => $projects,
-            'filters' => request()->only(['status', 'goal_id', 'search']),
+            'filters' => $filters,
         ]);
     }
 

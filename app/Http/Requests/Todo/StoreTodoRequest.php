@@ -22,10 +22,11 @@ class StoreTodoRequest extends FormRequest
             'learning_item_id' => ['nullable', Rule::exists('learning_items', 'id')->where('user_id', $this->user()->id)],
             'context' => ['nullable', Rule::in(['independent', 'project', 'goal', 'learning_item'])],
             'title' => ['required', 'string', 'max:100'],
-            'description' => ['required', 'string'],
+            'description' => ['nullable', 'string'],
             'status' => ['required', Rule::in(TodoStatus::values())],
             'priority' => ['required', Rule::in(Priority::values())],
             'due_date' => ['required', 'date'],
+            'redirect' => ['nullable', Rule::in(['back', 'show', 'parent'])],
         ];
     }
 }

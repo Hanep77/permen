@@ -18,7 +18,7 @@ use Illuminate\Support\Carbon;
  * @property string $title
  * @property string $description
  * @property string $url
- * @property string $type
+ * @property ResourceType $type
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read User $user

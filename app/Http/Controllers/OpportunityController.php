@@ -2,30 +2,46 @@
 
 namespace App\Http\Controllers;
 
+use App\Concerns\AppliesIndexFilters;
+use App\Enums\OpportunityStatus;
+use App\Enums\ProjectStatus;
 use App\Http\Requests\Opportunity\StoreOpportunityRequest;
 use App\Http\Requests\Opportunity\UpdateOpportunityRequest;
 use App\Models\Goal;
 use App\Models\Opportunity;
+use App\Models\Project;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class OpportunityController extends Controller
 {
+    use AppliesIndexFilters;
+
     public function index(): Response
     {
-        $opportunities = Opportunity::with(['goal', 'user'])
-            ->where('user_id', request()->user()->id)
-            ->when(request()->query('scope') !== 'all', function ($query) {
-                $query->whereNull('goal_id');
-            })
-            ->latest()
-            ->paginate(10)
-            ->withQueryString();
+        $filters = [
+            'search' => request()->string('search')->trim()->toString(),
+            'status' => request()->string('status')->toString(),
+            'priority' => request()->string('priority')->toString(),
+            'goal_id' => request()->string('goal_id')->toString(),
+            'scope' => request()->string('scope')->toString(),
+        ];
+
+        $opportunitiesQuery = Opportunity::with(['goal', 'project', 'user'])
+            ->where('user_id', request()->user()->id);
+        $this->applyScopeFilter($opportunitiesQuery, $filters['scope'], ['goal_id']);
+        $this->applySearchFilter($opportunitiesQuery, $filters['search'], ['title', 'description', 'source', 'next_action']);
+        $this->applyExactFilter($opportunitiesQuery, 'status', $filters['status']);
+        $this->applyExactFilter($opportunitiesQuery, 'priority', $filters['priority']);
+        $this->applyExactFilter($opportunitiesQuery, 'goal_id', $filters['goal_id']);
+
+        $opportunities = $opportunitiesQuery->latest()->paginate(10)->withQueryString();
 
         return Inertia::render('opportunities/index', [
             'opportunities' => $opportunities,
-            'filters' => request()->only(['status', 'priority', 'goal_id', 'search', 'scope']),
+            'filters' => $filters,
         ]);
     }
 
@@ -76,7 +92,7 @@ class OpportunityController extends Controller
     {
         $this->authorize('view', $opportunity);
 
-        $opportunity->load(['goal', 'user']);
+        $opportunity->load(['goal', 'project', 'user']);
 
         return Inertia::render('opportunities/show', [
             'opportunity' => $opportunity,
@@ -104,6 +120,44 @@ class OpportunityController extends Controller
 
         return redirect()->route('opportunities.show', $opportunity)
             ->with('success', 'Opportunity updated successfully.');
+    }
+
+    public function convert(Opportunity $opportunity): RedirectResponse
+    {
+        $this->authorize('update', $opportunity);
+
+        if ($opportunity->project_id !== null) {
+            return redirect()->route('projects.show', $opportunity->project_id)
+                ->with('success', 'Opportunity has already been converted.');
+        }
+
+        $project = DB::transaction(function () use ($opportunity): Project {
+            $startDate = now()->startOfDay();
+            $dueDate = $opportunity->due_date;
+            $targetDate = $dueDate !== null && $dueDate->greaterThanOrEqualTo($startDate)
+                ? $dueDate->toDateString()
+                : $startDate->copy()->addMonth()->toDateString();
+
+            $project = Project::create([
+                'user_id' => $opportunity->user_id,
+                'goal_id' => $opportunity->goal_id,
+                'title' => $opportunity->title,
+                'description' => $opportunity->description ?? '',
+                'status' => ProjectStatus::Active,
+                'start_date' => $startDate->toDateString(),
+                'target_date' => $targetDate,
+            ]);
+
+            $opportunity->update([
+                'project_id' => $project->id,
+                'status' => OpportunityStatus::Won,
+            ]);
+
+            return $project;
+        });
+
+        return redirect()->route('projects.show', $project)
+            ->with('success', 'Opportunity converted to project successfully.');
     }
 
     public function destroy(Opportunity $opportunity): RedirectResponse

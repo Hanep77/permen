@@ -15,18 +15,20 @@ use Illuminate\Support\Carbon;
  * @property int $id
  * @property int $user_id
  * @property int|null $goal_id
+ * @property int|null $project_id
  * @property string $title
  * @property string $description
- * @property string $status
+ * @property OpportunityStatus $status
  * @property string $source
- * @property string $priority
- * @property string $estimated_value
+ * @property Priority $priority
+ * @property EstimatedValue $estimated_value
  * @property string $next_action
- * @property Carbon $due_date
+ * @property Carbon|null $due_date
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read User $user
  * @property-read Goal|null $goal
+ * @property-read Project|null $project
  *
  * @method static \Database\Factories\OpportunityFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<\App\Models\Opportunity> whereUserId($value)
@@ -34,7 +36,7 @@ use Illuminate\Support\Carbon;
  * @method static \Illuminate\Database\Eloquent\Builder<\App\Models\Opportunity> whereStatus($value)
  * @method static \Illuminate\Database\Eloquent\Builder<\App\Models\Opportunity> wherePriority($value)
  */
-#[Fillable(['user_id', 'goal_id', 'title', 'description', 'status', 'source', 'priority', 'estimated_value', 'next_action', 'due_date'])]
+#[Fillable(['user_id', 'goal_id', 'project_id', 'title', 'description', 'status', 'source', 'priority', 'estimated_value', 'next_action', 'due_date'])]
 class Opportunity extends Model
 {
     use HasFactory;
@@ -57,6 +59,11 @@ class Opportunity extends Model
     public function goal(): BelongsTo
     {
         return $this->belongsTo(Goal::class);
+    }
+
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class);
     }
 
     public function scopeNew($query)

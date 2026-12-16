@@ -10,7 +10,8 @@ interface EmptyStateProps {
     description?: string;
     action?: {
         label: string;
-        href: string;
+        href?: string;
+        onClick?: () => void;
     };
     icon?: React.ReactNode;
 }
@@ -33,12 +34,18 @@ export function EmptyState({ title, description, action, icon }: EmptyStateProps
                     {description}
                 </p>
             )}
-            {action && (
-                <Button as={Link} href={action.href} className="mt-6 gap-2" size="default">
-                    <Plus className="size-[18px]" />
-                    {action.label}
-                </Button>
-            )}
+            {action &&
+                (action.onClick ? (
+                    <Button onClick={action.onClick} className="mt-6 gap-2" size="default">
+                        <Plus className="size-[18px]" />
+                        {action.label}
+                    </Button>
+                ) : (
+                    <Button as={Link} href={action.href ?? '#'} className="mt-6 gap-2" size="default">
+                        <Plus className="size-[18px]" />
+                        {action.label}
+                    </Button>
+                ))}
         </div>
     );
 }

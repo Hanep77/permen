@@ -2,33 +2,51 @@
 
 namespace App\Http\Controllers;
 
+use App\Concerns\AppliesIndexFilters;
 use App\Enums\TodoStatus;
+use App\Http\Requests\Todo\BulkUpdateTodosRequest;
 use App\Http\Requests\Todo\StoreTodoRequest;
 use App\Http\Requests\Todo\UpdateTodoRequest;
 use App\Models\Goal;
 use App\Models\LearningItem;
 use App\Models\Project;
 use App\Models\Todo;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class TodoController extends Controller
 {
+    use AppliesIndexFilters;
+
     public function index(): Response
     {
-        $todos = Todo::with(['project', 'goal', 'learningItem', 'user'])
-            ->where('user_id', request()->user()->id)
-            ->when(request()->query('scope') !== 'all', function ($query) {
-                $query->whereNull('project_id')->whereNull('goal_id')->whereNull('learning_item_id');
-            })
-            ->latest()
-            ->paginate(10)
-            ->withQueryString();
+        $filters = [
+            'search' => request()->string('search')->trim()->toString(),
+            'status' => request()->string('status')->toString(),
+            'priority' => request()->string('priority')->toString(),
+            'project_id' => request()->string('project_id')->toString(),
+            'goal_id' => request()->string('goal_id')->toString(),
+            'learning_item_id' => request()->string('learning_item_id')->toString(),
+            'scope' => request()->string('scope')->toString(),
+        ];
+
+        $todosQuery = Todo::with(['project', 'goal', 'learningItem', 'user'])
+            ->where('user_id', request()->user()->id);
+        $this->applyScopeFilter($todosQuery, $filters['scope'], ['project_id', 'goal_id', 'learning_item_id']);
+        $this->applySearchFilter($todosQuery, $filters['search'], ['title', 'description']);
+        $this->applyExactFilter($todosQuery, 'status', $filters['status']);
+        $this->applyExactFilter($todosQuery, 'priority', $filters['priority']);
+        $this->applyExactFilter($todosQuery, 'project_id', $filters['project_id']);
+        $this->applyExactFilter($todosQuery, 'goal_id', $filters['goal_id']);
+        $this->applyExactFilter($todosQuery, 'learning_item_id', $filters['learning_item_id']);
+
+        $todos = $todosQuery->latest()->paginate(10)->withQueryString();
 
         return Inertia::render('todos/index', [
             'todos' => $todos,
-            'filters' => request()->only(['status', 'priority', 'project_id', 'goal_id', 'learning_item_id', 'search', 'scope']),
+            'filters' => $filters,
         ]);
     }
 
@@ -54,14 +72,21 @@ class TodoController extends Controller
                 'goal' => $goal,
                 'learningItem' => $learningItem,
             ],
+            ...$this->parentOptions($userId),
         ]);
+    }
+
+    public function options(): JsonResponse
+    {
+        return response()->json($this->parentOptions(request()->user()->id));
     }
 
     public function store(StoreTodoRequest $request): RedirectResponse
     {
         $validated = $request->validated();
+        $redirectMode = $validated['redirect'] ?? null;
         $context = $validated['context'] ?? 'independent';
-        unset($validated['context']);
+        unset($validated['context'], $validated['redirect']);
 
         if ($context === 'independent') {
             $validated['project_id'] = null;
@@ -73,6 +98,10 @@ class TodoController extends Controller
             ...$validated,
             'user_id' => $request->user()->id,
         ]);
+
+        if ($redirectMode === 'back') {
+            return back()->with('success', 'Todo created successfully.');
+        }
 
         $parentTargets = [
             'project' => $todo->project_id ? ['projects.todos', $todo->project_id] : null,
@@ -147,6 +176,22 @@ class TodoController extends Controller
             ->with('success', 'Todo updated successfully.');
     }
 
+    public function bulkUpdate(BulkUpdateTodosRequest $request): RedirectResponse
+    {
+        $validated = $request->validated();
+        $status = TodoStatus::from($validated['status']);
+
+        Todo::where('user_id', $request->user()->id)
+            ->whereIn('id', $validated['ids'])
+            ->update([
+                'status' => $status,
+                'completed_at' => $status === TodoStatus::Completed ? now() : null,
+                'updated_at' => now(),
+            ]);
+
+        return back()->with('success', 'Todos updated successfully.');
+    }
+
     public function destroy(Todo $todo): RedirectResponse
     {
         $this->authorize('delete', $todo);
@@ -155,5 +200,17 @@ class TodoController extends Controller
 
         return redirect()->route('todos.index')
             ->with('success', 'Todo deleted successfully.');
+    }
+
+    /**
+     * @return array{projects: mixed, goals: mixed, learningItems: mixed}
+     */
+    private function parentOptions(int $userId): array
+    {
+        return [
+            'projects' => Project::where('user_id', $userId)->orderBy('title')->get(['id', 'title']),
+            'goals' => Goal::where('user_id', $userId)->orderBy('title')->get(['id', 'title']),
+            'learningItems' => LearningItem::where('user_id', $userId)->orderBy('title')->get(['id', 'title']),
+        ];
     }
 }

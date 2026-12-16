@@ -1,7 +1,8 @@
-"use client";
+'use client';
 
 import opportunities from '@/routes/opportunities';
 import goals from '@/routes/goals';
+import projects from '@/routes/projects';
 import {
     CrudFilterBar,
     CrudIndexLayout,
@@ -31,6 +32,7 @@ interface Opportunity {
     priority: string;
     due_date: string;
     goal: RelatedRef | null;
+    project: RelatedRef | null;
 }
 
 interface Filters {
@@ -48,19 +50,27 @@ export default function OpportunitiesIndex({
     opportunities: Paginated<Opportunity>;
     filters: Filters;
 }) {
-    const { values, set, update, submit } = useCrudFilters(opportunities.index().url, {
-        search: filters.search || '',
-        status: filters.status || '',
-        priority: filters.priority || '',
-        scope: filters.scope || 'independent',
-    }, 'permen:opportunities:filters');
+    const { values, set, update, submit } = useCrudFilters(
+        opportunities.index().url,
+        {
+            search: filters.search || '',
+            status: filters.status || '',
+            priority: filters.priority || '',
+            scope: filters.scope || 'independent',
+        },
+        'permen:opportunities:filters',
+    );
 
     const breadcrumbs: BreadcrumbItem[] = [
         { title: 'Dashboard', href: '/dashboard' },
         { title: 'Opportunities', href: opportunities.index().url },
     ];
 
-    (OpportunitiesIndex as typeof OpportunitiesIndex & { layout: { breadcrumbs: BreadcrumbItem[] } }).layout = {
+    (
+        OpportunitiesIndex as typeof OpportunitiesIndex & {
+            layout: { breadcrumbs: BreadcrumbItem[] };
+        }
+    ).layout = {
         breadcrumbs,
     };
 
@@ -109,7 +119,10 @@ export default function OpportunitiesIndex({
         >
             <CrudList>
                 {opportunitiesData.data.map((opp) => (
-                    <CrudListItem key={opp.id} href={opportunities.show(opp.id).url}>
+                    <CrudListItem
+                        key={opp.id}
+                        href={opportunities.show(opp.id).url}
+                    >
                         <div className="flex items-center gap-2">
                             <ItemTitle>{opp.title}</ItemTitle>
                             {opp.goal && (
@@ -117,12 +130,31 @@ export default function OpportunitiesIndex({
                                     {opp.goal.title}
                                 </RelatedLink>
                             )}
+                            {opp.project && (
+                                <RelatedLink
+                                    href={projects.show(opp.project.id).url}
+                                    tone="purple"
+                                >
+                                    {opp.project.title}
+                                </RelatedLink>
+                            )}
                         </div>
-                        <ItemDescription>{stripMarkdown(opp.description)}</ItemDescription>
+                        <ItemDescription>
+                            {stripMarkdown(opp.description)}
+                        </ItemDescription>
                         <ItemMeta>
-                            <StatusBadge value={opp.status} variants={statusVariants.opportunity} />
-                            <StatusBadge value={opp.priority} variants={statusVariants.priority} />
-                            <span>Due: {new Date(opp.due_date).toLocaleDateString()}</span>
+                            <StatusBadge
+                                value={opp.status}
+                                variants={statusVariants.opportunity}
+                            />
+                            <StatusBadge
+                                value={opp.priority}
+                                variants={statusVariants.priority}
+                            />
+                            <span>
+                                Due:{' '}
+                                {new Date(opp.due_date).toLocaleDateString()}
+                            </span>
                         </ItemMeta>
                     </CrudListItem>
                 ))}

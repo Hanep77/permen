@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Concerns\AppliesIndexFilters;
 use App\Http\Requests\Resource\StoreResourceRequest;
 use App\Http\Requests\Resource\UpdateResourceRequest;
 use App\Models\Goal;
@@ -14,20 +15,33 @@ use Inertia\Response;
 
 class ResourceController extends Controller
 {
+    use AppliesIndexFilters;
+
     public function index(): Response
     {
-        $resources = Resource::with(['project', 'goal', 'learningItem', 'user'])
-            ->where('user_id', request()->user()->id)
-            ->when(request()->query('scope') !== 'all', function ($query) {
-                $query->whereNull('project_id')->whereNull('goal_id')->whereNull('learning_item_id');
-            })
-            ->latest()
-            ->paginate(10)
-            ->withQueryString();
+        $filters = [
+            'search' => request()->string('search')->trim()->toString(),
+            'type' => request()->string('type')->toString(),
+            'project_id' => request()->string('project_id')->toString(),
+            'goal_id' => request()->string('goal_id')->toString(),
+            'learning_item_id' => request()->string('learning_item_id')->toString(),
+            'scope' => request()->string('scope')->toString(),
+        ];
+
+        $resourcesQuery = Resource::with(['project', 'goal', 'learningItem', 'user'])
+            ->where('user_id', request()->user()->id);
+        $this->applyScopeFilter($resourcesQuery, $filters['scope'], ['project_id', 'goal_id', 'learning_item_id']);
+        $this->applySearchFilter($resourcesQuery, $filters['search'], ['title', 'description', 'url']);
+        $this->applyExactFilter($resourcesQuery, 'type', $filters['type']);
+        $this->applyExactFilter($resourcesQuery, 'project_id', $filters['project_id']);
+        $this->applyExactFilter($resourcesQuery, 'goal_id', $filters['goal_id']);
+        $this->applyExactFilter($resourcesQuery, 'learning_item_id', $filters['learning_item_id']);
+
+        $resources = $resourcesQuery->latest()->paginate(10)->withQueryString();
 
         return Inertia::render('resources/index', [
             'resources' => $resources,
-            'filters' => request()->only(['type', 'project_id', 'goal_id', 'learning_item_id', 'search', 'scope']),
+            'filters' => $filters,
         ]);
     }
 
