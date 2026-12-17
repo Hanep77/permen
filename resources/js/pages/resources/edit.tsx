@@ -1,78 +1,26 @@
-"use client";
+'use client';
 
-import { Head, Link, useForm } from '@inertiajs/react';
-import { ArrowLeft, Save } from 'lucide-react';
-import resources from '@/routes/resources'
-import projects from '@/routes/projects'
-import goals from '@/routes/goals';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { MarkdownEditor } from '@/components/ui/markdown-editor';
-import { Select } from '@/components/ui/select';
+import { Head } from '@inertiajs/react';
+import resources from '@/routes/resources';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+    ResourceForm,
+    type ResourceRecord,
+} from '@/components/resources/resource-form';
+import type { LookupOption } from '@/hooks/use-lookup-options';
 import type { BreadcrumbItem } from '@/types/navigation';
 
-interface Props {
-    resource: {
-        id: number;
-        project_id: number | null;
-        goal_id: number | null;
-        learning_item_id: number | null;
-        title: string;
-        description: string;
-        url: string;
-        type: string;
-    };
-    projects: Array<{ id: number; title: string }>;
-    goals: Array<{ id: number; title: string }>;
-    learningItems: Array<{ id: number; title: string }>;
-}
-
-export default function ResourcesEdit({ resource, projects: projectsList, goals: goalsList, learningItems: learningItemsList }: Props) {
-    const { data, setData, put, processing, errors } = useForm({
-        project_id: resource.project_id?.toString() || '',
-        goal_id: resource.goal_id?.toString() || '',
-        learning_item_id: resource.learning_item_id?.toString() || '',
-        title: resource.title,
-        description: resource.description,
-        url: resource.url,
-        type: resource.type,
-    });
-
-    const handleSubmit = (e: React.FormEvent) => {
-        e.preventDefault();
-        put(resources.update(resource.id).url, {
-            onSuccess: () => {},
-        });
-    };
-
-    const typeOptions = [
-        { value: 'book', label: 'Book' },
-        { value: 'course', label: 'Course' },
-        { value: 'tutorial', label: 'Tutorial' },
-        { value: 'paper', label: 'Paper' },
-        { value: 'article', label: 'Article' },
-        { value: 'video', label: 'Video' },
-        { value: 'documentation', label: 'Documentation' },
-        { value: 'website', label: 'Website' },
-        { value: 'other', label: 'Other' },
-    ];
-
-    const projectOptions = [
-        { value: '', label: 'Select a project (optional)' },
-        ...projectsList.map((p) => ({ value: p.id.toString(), label: p.title })),
-    ];
-
-    const goalOptions = [
-        { value: '', label: 'Select a goal (optional)' },
-        ...goalsList.map((g) => ({ value: g.id.toString(), label: g.title })),
-    ];
-
-    const learningItemOptions = [
-        { value: '', label: 'Select a learning item (optional)' },
-        ...learningItemsList.map((l) => ({ value: l.id.toString(), label: l.title })),
-    ];
-
+export default function ResourcesEdit({
+    resource,
+    projects,
+    goals,
+    learningItems,
+}: {
+    resource: ResourceRecord;
+    projects: LookupOption[];
+    goals: LookupOption[];
+    learningItems: LookupOption[];
+}) {
     const breadcrumbs: BreadcrumbItem[] = [
         { title: 'Dashboard', href: '/dashboard' },
         { title: 'Resources', href: resources.index().url },
@@ -80,7 +28,11 @@ export default function ResourcesEdit({ resource, projects: projectsList, goals:
         { title: 'Edit', href: resources.edit(resource.id).url },
     ];
 
-    (ResourcesEdit as typeof ResourcesEdit & { layout: { breadcrumbs: BreadcrumbItem[] } }).layout = {
+    (
+        ResourcesEdit as typeof ResourcesEdit & {
+            layout: { breadcrumbs: BreadcrumbItem[] };
+        }
+    ).layout = {
         breadcrumbs,
     };
 
@@ -89,12 +41,12 @@ export default function ResourcesEdit({ resource, projects: projectsList, goals:
             <Head title={`Edit ${resource.title}`} />
             <div className="space-y-6">
                 <div>
-                    <div>
-                        <h1 className="text-headline-small text-on-surface">Edit Resource</h1>
-                        <p className="mt-1 text-sm text-on-surface-variant text-on-surface-variant">
-                            Update your resource
-                        </p>
-                    </div>
+                    <h1 className="text-headline-small text-on-surface">
+                        Edit Resource
+                    </h1>
+                    <p className="text-on-surface-variant mt-1 text-sm">
+                        Update your resource
+                    </p>
                 </div>
 
                 <Card>
@@ -102,85 +54,14 @@ export default function ResourcesEdit({ resource, projects: projectsList, goals:
                         <CardTitle>Resource Details</CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <form onSubmit={handleSubmit} className="space-y-6">
-                            <Select
-                                label="Project (Optional)"
-                                value={data.project_id}
-                                onChange={(e) => setData('project_id', e.target.value)}
-                                options={projectOptions}
-                                placeholder="Link to a project"
-                            />
-
-                            <Select
-                                label="Goal (Optional)"
-                                value={data.goal_id}
-                                onChange={(e) => setData('goal_id', e.target.value)}
-                                options={goalOptions}
-                                placeholder="Link to a goal"
-                            />
-
-                            <Select
-                                label="Learning Item (Optional)"
-                                value={data.learning_item_id}
-                                onChange={(e) => setData('learning_item_id', e.target.value)}
-                                options={learningItemOptions}
-                                error={errors.learning_item_id}
-                                placeholder="Link to a learning item"
-                            />
-
-                            <Input
-                                label="Title"
-                                value={data.title}
-                                onChange={(e) => setData('title', e.target.value)}
-                                error={errors.title}
-                                placeholder="Enter resource title"
-                                maxLength={100}
-                                required
-                            />
-
-                            <MarkdownEditor
-                                label="Description"
-                                value={data.description}
-                                onChange={(v) => setData('description', v)}
-                                error={errors.description}
-                                placeholder="Describe the resource"
-                                required
-                            />
-
-                            <Input
-                                label="URL"
-                                type="url"
-                                value={data.url}
-                                onChange={(e) => setData('url', e.target.value)}
-                                error={errors.url}
-                                placeholder="https://example.com"
-                                required
-                            />
-
-                            <Select
-                                label="Type"
-                                value={data.type}
-                                onChange={(e) => setData('type', e.target.value)}
-                                options={typeOptions}
-                                error={errors.type}
-                                required
-                            />
-
-                            <div className="flex justify-end gap-3 pt-4 border-t border-outline-variant border-outline-variant">
-                                <Button
-                                    variant="ghost"
-                                    as={Link}
-                                    href={resources.show(resource.id).url}
-                                >
-                                    <ArrowLeft className="size-4" />
-                                    Cancel
-                                </Button>
-                                <Button type="submit" disabled={processing}>
-                                    <Save className="size-4" />
-                                    {processing ? 'Saving...' : 'Save Changes'}
-                                </Button>
-                            </div>
-                        </form>
+                        <ResourceForm
+                            mode="edit"
+                            resource={resource}
+                            projects={projects}
+                            goals={goals}
+                            learningItems={learningItems}
+                            cancelHref={resources.show(resource.id).url}
+                        />
                     </CardContent>
                 </Card>
             </div>

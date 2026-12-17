@@ -1,5 +1,6 @@
-"use client";
+'use client';
 
+import { useState } from 'react';
 import projects from '@/routes/projects';
 import goals from '@/routes/goals';
 import {
@@ -20,6 +21,9 @@ import {
 } from '@/components/crud';
 import type { BreadcrumbItem } from '@/types/navigation';
 import { stripMarkdown } from '@/components/ui/markdown-content';
+import { Plus } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { ProjectDrawer } from '@/components/projects/project-drawer';
 
 interface Project {
     id: number;
@@ -43,17 +47,26 @@ export default function ProjectsIndex({
     projects: Paginated<Project>;
     filters: Filters;
 }) {
-    const { values, set, update, submit } = useCrudFilters(projects.index().url, {
-        search: filters.search || '',
-        status: filters.status || '',
-    }, 'permen:projects:filters');
+    const [isProjectDrawerOpen, setIsProjectDrawerOpen] = useState(false);
+    const { values, set, update, submit } = useCrudFilters(
+        projects.index().url,
+        {
+            search: filters.search || '',
+            status: filters.status || '',
+        },
+        'permen:projects:filters',
+    );
 
     const breadcrumbs: BreadcrumbItem[] = [
         { title: 'Dashboard', href: '/dashboard' },
         { title: 'Projects', href: projects.index().url },
     ];
 
-    (ProjectsIndex as typeof ProjectsIndex & { layout: { breadcrumbs: BreadcrumbItem[] } }).layout = {
+    (
+        ProjectsIndex as typeof ProjectsIndex & {
+            layout: { breadcrumbs: BreadcrumbItem[] };
+        }
+    ).layout = {
         breadcrumbs,
     };
 
@@ -63,9 +76,16 @@ export default function ProjectsIndex({
             description="Manage your projects and track progress"
             createHref={projects.create().url}
             createLabel="New Project"
+            createAction={
+                <Button onClick={() => setIsProjectDrawerOpen(true)}>
+                    <Plus className="size-5" />
+                    New Project
+                </Button>
+            }
             emptyTitle="No projects yet"
             emptyDescription="Create your first project to start organizing your work."
             emptyActionLabel="Create Project"
+            emptyActionOnClick={() => setIsProjectDrawerOpen(true)}
             isEmpty={projectsData.data.length === 0}
             paginationLinks={projectsData.links}
             filterBar={
@@ -88,23 +108,42 @@ export default function ProjectsIndex({
         >
             <CrudList>
                 {projectsData.data.map((project) => (
-                    <CrudListItem key={project.id} href={projects.show(project.id).url}>
+                    <CrudListItem
+                        key={project.id}
+                        href={projects.show(project.id).url}
+                    >
                         <div className="flex items-center gap-2">
                             <ItemTitle>{project.title}</ItemTitle>
                             {project.goal && (
-                                <RelatedLink href={goals.show(project.goal.id).url}>
+                                <RelatedLink
+                                    href={goals.show(project.goal.id).url}
+                                >
                                     {project.goal.title}
                                 </RelatedLink>
                             )}
                         </div>
-                        <ItemDescription>{stripMarkdown(project.description)}</ItemDescription>
+                        <ItemDescription>
+                            {stripMarkdown(project.description)}
+                        </ItemDescription>
                         <ItemMeta>
-                            <StatusBadge value={project.status} variants={statusVariants.project} />
-                            <span>Target: {new Date(project.target_date).toLocaleDateString()}</span>
+                            <StatusBadge
+                                value={project.status}
+                                variants={statusVariants.project}
+                            />
+                            <span>
+                                Target:{' '}
+                                {new Date(
+                                    project.target_date,
+                                ).toLocaleDateString()}
+                            </span>
                         </ItemMeta>
                     </CrudListItem>
                 ))}
             </CrudList>
+            <ProjectDrawer
+                open={isProjectDrawerOpen}
+                onClose={() => setIsProjectDrawerOpen(false)}
+            />
         </CrudIndexLayout>
     );
 }

@@ -28,6 +28,7 @@ class StoreOpportunityRequest extends FormRequest
             'estimated_value' => ['required', Rule::in(EstimatedValue::values())],
             'next_action' => ['required', 'string'],
             'due_date' => ['required', 'date'],
+            'redirect' => ['nullable', Rule::in(['back', 'show', 'parent'])],
         ];
     }
 }

@@ -67,8 +67,9 @@ class OpportunityController extends Controller
     public function store(StoreOpportunityRequest $request): RedirectResponse
     {
         $validated = $request->validated();
+        $redirectMode = $validated['redirect'] ?? null;
         $context = $validated['context'] ?? 'independent';
-        unset($validated['context']);
+        unset($validated['context'], $validated['redirect']);
 
         if ($context === 'independent') {
             $validated['goal_id'] = null;
@@ -78,6 +79,10 @@ class OpportunityController extends Controller
             ...$validated,
             'user_id' => $request->user()->id,
         ]);
+
+        if ($redirectMode === 'back') {
+            return back()->with('success', 'Opportunity created successfully.');
+        }
 
         if ($opportunity->goal_id) {
             return redirect()->route('goals.opportunities', $opportunity->goal_id)

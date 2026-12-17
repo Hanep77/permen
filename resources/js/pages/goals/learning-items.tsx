@@ -1,11 +1,8 @@
-"use client";
+'use client';
 
-import { Link } from '@inertiajs/react';
-import { Plus } from 'lucide-react';
 import learningItems from '@/routes/learning-items';
 import goals from '@/routes/goals';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
 import {
@@ -17,6 +14,7 @@ import {
     type Paginated,
 } from '@/components/crud';
 import { GoalLayout, type GoalSummary } from '@/components/goals/goal-layout';
+import { NewLearningItemButton } from '@/components/learning-items/learning-item-drawer';
 import type { BreadcrumbItem } from '@/types/navigation';
 
 interface LearningItem {
@@ -35,10 +33,6 @@ export default function GoalLearningItems({
     goal,
     learningItems: learningItemsData,
 }: Props) {
-    const createHref = learningItems.create.url({
-        query: { goal_id: goal.id },
-    });
-
     const breadcrumbs: BreadcrumbItem[] = [
         { title: 'Dashboard', href: '/dashboard' },
         { title: 'Goals', href: goals.index().url },
@@ -59,10 +53,10 @@ export default function GoalLearningItems({
             <Card>
                 <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-4">
                     <CardTitle>Learning Items</CardTitle>
-                    <Button as={Link} href={createHref}>
-                        <Plus className="size-4" />
-                        Add Learning Item
-                    </Button>
+                    <NewLearningItemButton
+                        presetGoal={{ id: goal.id, title: goal.title }}
+                        label="Add Learning Item"
+                    />
                 </CardHeader>
                 <CardContent>
                     {learningItemsData.data.length === 0 ? (

@@ -21,6 +21,7 @@ class StoreGoalRequest extends FormRequest
             'status' => ['required', Rule::in(GoalStatus::values())],
             'start_date' => ['required', 'date'],
             'target_date' => ['required', 'date', 'after_or_equal:start_date'],
+            'redirect' => ['nullable', Rule::in(['back', 'show', 'parent'])],
         ];
     }
 }

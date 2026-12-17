@@ -214,7 +214,7 @@ export function TodoForm({
     };
 
     const actionsClassName = stickyActions
-        ? 'sticky bottom-0 -mx-6 -mb-5 mt-6 flex justify-end gap-3 border-t border-outline-variant bg-surface px-6 py-4'
+        ? 'sticky bottom-0 -mx-6 -mb-5 mt-auto flex justify-end gap-3 border-t border-outline-variant bg-surface px-6 py-4'
         : 'flex justify-end gap-3 border-t border-outline-variant pt-4';
 
     return (

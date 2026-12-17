@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import opportunities from '@/routes/opportunities';
 import goals from '@/routes/goals';
 import projects from '@/routes/projects';
@@ -23,6 +24,9 @@ import {
 } from '@/components/crud';
 import type { BreadcrumbItem } from '@/types/navigation';
 import { stripMarkdown } from '@/components/ui/markdown-content';
+import { Plus } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { OpportunityDrawer } from '@/components/opportunities/opportunity-drawer';
 
 interface Opportunity {
     id: number;
@@ -50,6 +54,8 @@ export default function OpportunitiesIndex({
     opportunities: Paginated<Opportunity>;
     filters: Filters;
 }) {
+    const [isOpportunityDrawerOpen, setIsOpportunityDrawerOpen] =
+        useState(false);
     const { values, set, update, submit } = useCrudFilters(
         opportunities.index().url,
         {
@@ -80,9 +86,16 @@ export default function OpportunitiesIndex({
             description="Track and manage your opportunities"
             createHref={opportunities.create().url}
             createLabel="New Opportunity"
+            createAction={
+                <Button onClick={() => setIsOpportunityDrawerOpen(true)}>
+                    <Plus className="size-5" />
+                    New Opportunity
+                </Button>
+            }
             emptyTitle="No opportunities yet"
             emptyDescription="Create your first opportunity to start tracking potential wins."
             emptyActionLabel="Create Opportunity"
+            emptyActionOnClick={() => setIsOpportunityDrawerOpen(true)}
             isEmpty={opportunitiesData.data.length === 0}
             paginationLinks={opportunitiesData.links}
             filterBar={
@@ -159,6 +172,10 @@ export default function OpportunitiesIndex({
                     </CrudListItem>
                 ))}
             </CrudList>
+            <OpportunityDrawer
+                open={isOpportunityDrawerOpen}
+                onClose={() => setIsOpportunityDrawerOpen(false)}
+            />
         </CrudIndexLayout>
     );
 }

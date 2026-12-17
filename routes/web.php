@@ -6,6 +6,7 @@ use App\Http\Controllers\LearningItemController;
 use App\Http\Controllers\NoteController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OpportunityController;
+use App\Http\Controllers\OptionsController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\QuickAddTodoController;
 use App\Http\Controllers\ResourceController;
@@ -18,6 +19,7 @@ Route::redirect('/', '/dashboard')->name('home');
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
     Route::get('search', SearchController::class)->name('search.index');
+    Route::get('options', OptionsController::class)->name('options');
     Route::post('notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.read-all');
 
     Route::resource('goals', GoalController::class);

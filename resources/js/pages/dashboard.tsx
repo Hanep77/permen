@@ -10,7 +10,6 @@ import {
     Clock,
     Flag,
     Folder,
-    Plus,
     Target,
     TriangleAlert,
 } from 'lucide-react';
@@ -20,10 +19,10 @@ import opportunities from '@/routes/opportunities';
 import todos from '@/routes/todos';
 import notes from '@/routes/notes';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { QuickAddTodo } from '@/components/todos/quick-add-todo';
 import { NewTodoButton } from '@/components/todos/todo-drawer';
+import { NewGoalButton } from '@/components/goals/goal-drawer';
 import {
     TodoList,
     TodoListItem,
@@ -267,14 +266,10 @@ export default function Dashboard({
                         </div>
                         <div className="flex flex-wrap gap-2">
                             <NewTodoButton variant="filled" label="New Todo" />
-                            <Button
-                                as={Link}
-                                href={goals.create().url}
+                            <NewGoalButton
                                 variant="outlined"
-                            >
-                                <Plus />
-                                New Goal
-                            </Button>
+                                label="New Goal"
+                            />
                         </div>
                     </div>
                 </section>

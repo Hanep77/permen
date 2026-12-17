@@ -23,6 +23,7 @@ class StoreLearningItemRequest extends FormRequest
             'type' => ['required', Rule::in(LearningItemType::values())],
             'start_at' => ['required', 'date'],
             'completed_at' => ['nullable', 'date', 'after_or_equal:start_at'],
+            'redirect' => ['nullable', Rule::in(['back', 'show', 'parent'])],
         ];
     }
 }

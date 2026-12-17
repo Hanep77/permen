@@ -40,10 +40,18 @@ class GoalController extends Controller
 
     public function store(StoreGoalRequest $request): RedirectResponse
     {
+        $validated = $request->validated();
+        $redirectMode = $validated['redirect'] ?? null;
+        unset($validated['redirect']);
+
         $goal = Goal::create([
-            ...$request->validated(),
+            ...$validated,
             'user_id' => $request->user()->id,
         ]);
+
+        if ($redirectMode === 'back') {
+            return back()->with('success', 'Goal created successfully.');
+        }
 
         return redirect()->route('goals.show', $goal)
             ->with('success', 'Goal created successfully.');

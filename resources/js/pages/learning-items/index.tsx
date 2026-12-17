@@ -1,8 +1,16 @@
-"use client";
+'use client';
 
+import { useState } from 'react';
 import learningItems from '@/routes/learning-items';
 import goals from '@/routes/goals';
-import { Book, BookOpen, FileText, GraduationCap, Play } from 'lucide-react';
+import {
+    Plus,
+    Book,
+    BookOpen,
+    FileText,
+    GraduationCap,
+    Play,
+} from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import {
     CrudFilterBar,
@@ -17,6 +25,8 @@ import {
     type RelatedRef,
 } from '@/components/crud';
 import type { BreadcrumbItem } from '@/types/navigation';
+import { Button } from '@/components/ui/button';
+import { LearningItemDrawer } from '@/components/learning-items/learning-item-drawer';
 
 interface LearningItem {
     id: number;
@@ -53,17 +63,27 @@ export default function LearningItemsIndex({
     learningItems: Paginated<LearningItem>;
     filters: Filters;
 }) {
-    const { values, set, update, submit } = useCrudFilters(learningItems.index().url, {
-        search: filters.search || '',
-        type: filters.type || '',
-    }, 'permen:learning-items:filters');
+    const [isLearningItemDrawerOpen, setIsLearningItemDrawerOpen] =
+        useState(false);
+    const { values, set, update, submit } = useCrudFilters(
+        learningItems.index().url,
+        {
+            search: filters.search || '',
+            type: filters.type || '',
+        },
+        'permen:learning-items:filters',
+    );
 
     const breadcrumbs: BreadcrumbItem[] = [
         { title: 'Dashboard', href: '/dashboard' },
         { title: 'Learning Items', href: learningItems.index().url },
     ];
 
-    (LearningItemsIndex as typeof LearningItemsIndex & { layout: { breadcrumbs: BreadcrumbItem[] } }).layout = {
+    (
+        LearningItemsIndex as typeof LearningItemsIndex & {
+            layout: { breadcrumbs: BreadcrumbItem[] };
+        }
+    ).layout = {
         breadcrumbs,
     };
 
@@ -73,9 +93,16 @@ export default function LearningItemsIndex({
             description="Track your learning progress"
             createHref={learningItems.create().url}
             createLabel="New Learning Item"
+            createAction={
+                <Button onClick={() => setIsLearningItemDrawerOpen(true)}>
+                    <Plus className="size-5" />
+                    New Learning Item
+                </Button>
+            }
             emptyTitle="No learning items yet"
             emptyDescription="Start tracking what you're learning."
             emptyActionLabel="Add Learning Item"
+            emptyActionOnClick={() => setIsLearningItemDrawerOpen(true)}
             isEmpty={learningItemsData.data.length === 0}
             paginationLinks={learningItemsData.links}
             filterBar={
@@ -98,34 +125,55 @@ export default function LearningItemsIndex({
         >
             <CrudList>
                 {learningItemsData.data.map((item) => (
-                    <CrudListItem key={item.id} href={learningItems.show(item.id).url}>
+                    <CrudListItem
+                        key={item.id}
+                        href={learningItems.show(item.id).url}
+                    >
                         <div className="flex flex-1 items-center justify-between gap-3">
                             <div className="flex min-w-0 flex-1 items-center gap-3">
-                                <div className="flex h-10 w-10 items-center justify-center rounded-md bg-primary-container bg-primary-container/30">
+                                <div className="bg-primary-container bg-primary-container/30 flex h-10 w-10 items-center justify-center rounded-md">
                                     {getTypeIcon(item.type)}
                                 </div>
                                 <div className="min-w-0">
                                     <div className="flex items-center gap-2">
                                         <ItemTitle>{item.title}</ItemTitle>
                                         {item.goal && (
-                                            <RelatedLink href={goals.show(item.goal.id).url}>
+                                            <RelatedLink
+                                                href={
+                                                    goals.show(item.goal.id).url
+                                                }
+                                            >
                                                 {item.goal.title}
                                             </RelatedLink>
                                         )}
                                     </div>
-                                    <p className="text-sm text-on-surface-variant text-on-surface-variant">
-                                        {item.type.charAt(0).toUpperCase() + item.type.slice(1)} ·{' '}
-                                        {item.completed_at ? 'Completed' : 'In Progress'}
+                                    <p className="text-on-surface-variant text-on-surface-variant text-sm">
+                                        {item.type.charAt(0).toUpperCase() +
+                                            item.type.slice(1)}{' '}
+                                        ·{' '}
+                                        {item.completed_at
+                                            ? 'Completed'
+                                            : 'In Progress'}
                                     </p>
                                 </div>
                             </div>
-                            <Badge variant={item.completed_at ? 'success' : 'default'}>
-                                {item.completed_at ? 'Completed' : 'In Progress'}
+                            <Badge
+                                variant={
+                                    item.completed_at ? 'success' : 'default'
+                                }
+                            >
+                                {item.completed_at
+                                    ? 'Completed'
+                                    : 'In Progress'}
                             </Badge>
                         </div>
                     </CrudListItem>
                 ))}
             </CrudList>
+            <LearningItemDrawer
+                open={isLearningItemDrawerOpen}
+                onClose={() => setIsLearningItemDrawerOpen(false)}
+            />
         </CrudIndexLayout>
     );
 }

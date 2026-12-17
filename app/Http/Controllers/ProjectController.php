@@ -50,10 +50,18 @@ class ProjectController extends Controller
 
     public function store(StoreProjectRequest $request): RedirectResponse
     {
+        $validated = $request->validated();
+        $redirectMode = $validated['redirect'] ?? null;
+        unset($validated['redirect']);
+
         $project = Project::create([
-            ...$request->validated(),
+            ...$validated,
             'user_id' => $request->user()->id,
         ]);
+
+        if ($redirectMode === 'back') {
+            return back()->with('success', 'Project created successfully.');
+        }
 
         return redirect()->route('projects.show', $project)
             ->with('success', 'Project created successfully.');

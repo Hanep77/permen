@@ -1,6 +1,5 @@
 'use client';
 
-import { Link } from '@inertiajs/react';
 import {
     Book,
     BookOpen,
@@ -9,12 +8,9 @@ import {
     FileText,
     GraduationCap,
     Play,
-    Plus,
 } from 'lucide-react';
 import learningItems from '@/routes/learning-items';
-import resources from '@/routes/resources';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { MarkdownContent } from '@/components/ui/markdown-content';
 import {
@@ -22,6 +18,7 @@ import {
     type LearningItemSummary,
 } from '@/components/learning-items/learning-item-layout';
 import { NewTodoButton } from '@/components/todos/todo-drawer';
+import { NewResourceButton } from '@/components/resources/resource-drawer';
 import type { BreadcrumbItem } from '@/types/navigation';
 
 interface Props {
@@ -170,19 +167,17 @@ export default function LearningItemsShow({ learningItem }: Props) {
                                 label="Add Todo"
                                 className="w-full justify-start"
                             />
-                            <Button
-                                variant="outline"
-                                as={Link}
-                                href={resources.create.url({
-                                    query: {
-                                        learning_item_id: learningItem.id,
+                            <NewResourceButton
+                                preset={{
+                                    learningItem: {
+                                        id: learningItem.id,
+                                        title: learningItem.title,
                                     },
-                                })}
+                                }}
+                                variant="outline"
+                                label="Add Resource"
                                 className="w-full justify-start"
-                            >
-                                <Plus className="size-4" />
-                                Add Resource
-                            </Button>
+                            />
                         </CardContent>
                     </Card>
                 </div>

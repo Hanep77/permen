@@ -67,14 +67,18 @@ class ResourceController extends Controller
                 'goal' => $goal,
                 'learningItem' => $learningItem,
             ],
+            'projects' => Project::where('user_id', $userId)->orderBy('title')->get(['id', 'title']),
+            'goals' => Goal::where('user_id', $userId)->orderBy('title')->get(['id', 'title']),
+            'learningItems' => LearningItem::where('user_id', $userId)->orderBy('title')->get(['id', 'title']),
         ]);
     }
 
     public function store(StoreResourceRequest $request): RedirectResponse
     {
         $validated = $request->validated();
+        $redirectMode = $validated['redirect'] ?? null;
         $context = $validated['context'] ?? 'independent';
-        unset($validated['context']);
+        unset($validated['context'], $validated['redirect']);
 
         if ($context === 'independent') {
             $validated['project_id'] = null;
@@ -86,6 +90,10 @@ class ResourceController extends Controller
             ...$validated,
             'user_id' => $request->user()->id,
         ]);
+
+        if ($redirectMode === 'back') {
+            return back()->with('success', 'Resource created successfully.');
+        }
 
         $parentTargets = [
             'project' => $resource->project_id ? ['projects.resources', $resource->project_id] : null,

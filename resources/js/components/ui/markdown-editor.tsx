@@ -6,20 +6,7 @@ import { BubbleMenu } from '@tiptap/react/menus';
 import StarterKit from '@tiptap/starter-kit';
 import Placeholder from '@tiptap/extension-placeholder';
 import Image from '@tiptap/extension-image';
-import {
-    Bold,
-    Code,
-    Heading1,
-    Heading2,
-    Italic,
-    List,
-    ListOrdered,
-    Quote,
-    Strikethrough,
-    TextQuote,
-    Unlink,
-    Link as LinkIcon,
-} from 'lucide-react';
+import { Bold, Code, Heading1, Heading2, Italic, List, ListOrdered, Strikethrough, TextQuote, Unlink, Link as LinkIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { htmlToMarkdown, markdownToHtml } from '@/lib/markdown';
 

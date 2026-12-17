@@ -1,19 +1,17 @@
 'use client';
 
-import { Link } from '@inertiajs/react';
-import { Calendar, Clock, Plus, Target } from 'lucide-react';
+import { Calendar, Clock, Target } from 'lucide-react';
 import goals from '@/routes/goals';
-import projects from '@/routes/projects';
-import opportunities from '@/routes/opportunities';
-import resources from '@/routes/resources';
-import learningItems from '@/routes/learning-items';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { MarkdownContent } from '@/components/ui/markdown-content';
 import { GoalLayout, type GoalSummary } from '@/components/goals/goal-layout';
 import { NewTodoButton } from '@/components/todos/todo-drawer';
 import { NewNoteButton } from '@/components/notes/new-note-button';
+import { NewProjectButton } from '@/components/projects/project-drawer';
+import { NewOpportunityButton } from '@/components/opportunities/opportunity-drawer';
+import { NewResourceButton } from '@/components/resources/resource-drawer';
+import { NewLearningItemButton } from '@/components/learning-items/learning-item-drawer';
 import type { BreadcrumbItem } from '@/types/navigation';
 
 interface Props {
@@ -125,44 +123,31 @@ export default function GoalsShow({ goal }: Props) {
                             <CardTitle>Quick Actions</CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-3">
-                            <Button
-                                as={Link}
-                                href={projects.create.url({
-                                    query: { goal_id: goal.id },
-                                })}
+                            <NewProjectButton
+                                presetGoal={{ id: goal.id, title: goal.title }}
+                                label="Add Project"
                                 className="w-full justify-start"
-                            >
-                                <Plus className="size-4" />
-                                Add Project
-                            </Button>
-                            <Button
+                            />
+                            <NewOpportunityButton
+                                presetGoal={{ id: goal.id, title: goal.title }}
                                 variant="outline"
-                                as={Link}
-                                href={opportunities.create.url({
-                                    query: { goal_id: goal.id },
-                                })}
+                                label="Add Opportunity"
                                 className="w-full justify-start"
-                            >
-                                <Plus className="size-4" />
-                                Add Opportunity
-                            </Button>
+                            />
                             <NewNoteButton
                                 goalId={goal.id}
                                 variant="outline"
                                 label="Add Note"
                                 className="w-full justify-start"
                             />
-                            <Button
+                            <NewResourceButton
+                                preset={{
+                                    goal: { id: goal.id, title: goal.title },
+                                }}
                                 variant="outline"
-                                as={Link}
-                                href={resources.create.url({
-                                    query: { goal_id: goal.id },
-                                })}
+                                label="Add Resource"
                                 className="w-full justify-start"
-                            >
-                                <Plus className="size-4" />
-                                Add Resource
-                            </Button>
+                            />
                             <NewTodoButton
                                 preset={{
                                     goal: { id: goal.id, title: goal.title },
@@ -171,17 +156,12 @@ export default function GoalsShow({ goal }: Props) {
                                 label="Add Todo"
                                 className="w-full justify-start"
                             />
-                            <Button
+                            <NewLearningItemButton
+                                presetGoal={{ id: goal.id, title: goal.title }}
                                 variant="outline"
-                                as={Link}
-                                href={learningItems.create.url({
-                                    query: { goal_id: goal.id },
-                                })}
+                                label="Add Learning Item"
                                 className="w-full justify-start"
-                            >
-                                <Plus className="size-4" />
-                                Add Learning Item
-                            </Button>
+                            />
                         </CardContent>
                     </Card>
                 </div>

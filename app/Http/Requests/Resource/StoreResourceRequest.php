@@ -24,6 +24,7 @@ class StoreResourceRequest extends FormRequest
             'description' => ['required', 'string'],
             'url' => ['required', 'url'],
             'type' => ['required', Rule::in(ResourceType::values())],
+            'redirect' => ['nullable', Rule::in(['back', 'show', 'parent'])],
         ];
     }
 }

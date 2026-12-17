@@ -1,10 +1,7 @@
-"use client";
+'use client';
 
-import { Link } from '@inertiajs/react';
-import { Plus } from 'lucide-react';
 import projects from '@/routes/projects';
 import goals from '@/routes/goals';
-import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
 import {
@@ -17,6 +14,7 @@ import {
     type Paginated,
 } from '@/components/crud';
 import { GoalLayout, type GoalSummary } from '@/components/goals/goal-layout';
+import { NewProjectButton } from '@/components/projects/project-drawer';
 import type { BreadcrumbItem } from '@/types/navigation';
 
 interface Project {
@@ -31,10 +29,6 @@ interface Props {
 }
 
 export default function GoalProjects({ goal, projects: projectsData }: Props) {
-    const createHref = projects.create.url({
-        query: { goal_id: goal.id },
-    });
-
     const breadcrumbs: BreadcrumbItem[] = [
         { title: 'Dashboard', href: '/dashboard' },
         { title: 'Goals', href: goals.index().url },
@@ -55,10 +49,10 @@ export default function GoalProjects({ goal, projects: projectsData }: Props) {
             <Card>
                 <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-4">
                     <CardTitle>Projects</CardTitle>
-                    <Button as={Link} href={createHref}>
-                        <Plus className="size-4" />
-                        Add Project
-                    </Button>
+                    <NewProjectButton
+                        presetGoal={{ id: goal.id, title: goal.title }}
+                        label="Add Project"
+                    />
                 </CardHeader>
                 <CardContent>
                     {projectsData.data.length === 0 ? (

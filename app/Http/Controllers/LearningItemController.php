@@ -46,14 +46,16 @@ class LearningItemController extends Controller
             'preset' => [
                 'goal' => $goal,
             ],
+            'goals' => Goal::where('user_id', $userId)->orderBy('title')->get(['id', 'title']),
         ]);
     }
 
     public function store(StoreLearningItemRequest $request): RedirectResponse
     {
         $validated = $request->validated();
+        $redirectMode = $validated['redirect'] ?? null;
         $context = $validated['context'] ?? 'independent';
-        unset($validated['context']);
+        unset($validated['context'], $validated['redirect']);
 
         if ($context === 'independent') {
             $validated['goal_id'] = null;
@@ -63,6 +65,10 @@ class LearningItemController extends Controller
             ...$validated,
             'user_id' => $request->user()->id,
         ]);
+
+        if ($redirectMode === 'back') {
+            return back()->with('success', 'Learning item created successfully.');
+        }
 
         if ($context === 'goal' && $learningItem->goal_id) {
             return redirect()->route('goals.learning-items', $learningItem->goal_id)

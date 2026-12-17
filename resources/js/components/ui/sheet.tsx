@@ -122,7 +122,11 @@ export function Sheet({ open, onClose, title, description, children }: SheetProp
                         <X className="size-5" />
                     </button>
                 </header>
-                <div className="flex-1 overflow-y-auto px-6 py-5">{children}</div>
+                <div className="flex-1 overflow-y-auto">
+                    <div className="flex min-h-full flex-col px-6 py-5 [&>form]:flex [&>form]:flex-1 [&>form]:flex-col">
+                        {children}
+                    </div>
+                </div>
             </aside>
         </div>
     );

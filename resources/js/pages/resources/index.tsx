@@ -1,11 +1,12 @@
-"use client";
+'use client';
 
+import { useState } from 'react';
 import resources from '@/routes/resources';
 import projects from '@/routes/projects';
 import goals from '@/routes/goals';
 import learningItems from '@/routes/learning-items';
 import { Link } from '@inertiajs/react';
-import { Globe } from 'lucide-react';
+import { Plus, Globe } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -24,6 +25,7 @@ import {
 } from '@/components/crud';
 import type { BreadcrumbItem } from '@/types/navigation';
 import { stripMarkdown } from '@/components/ui/markdown-content';
+import { ResourceDrawer } from '@/components/resources/resource-drawer';
 
 interface Resource {
     id: number;
@@ -51,18 +53,27 @@ export default function ResourcesIndex({
     resources: Paginated<Resource>;
     filters: Filters;
 }) {
-    const { values, set, update, submit } = useCrudFilters(resources.index().url, {
-        search: filters.search || '',
-        type: filters.type || '',
-        scope: filters.scope || 'independent',
-    }, 'permen:resources:filters');
+    const [isResourceDrawerOpen, setIsResourceDrawerOpen] = useState(false);
+    const { values, set, update, submit } = useCrudFilters(
+        resources.index().url,
+        {
+            search: filters.search || '',
+            type: filters.type || '',
+            scope: filters.scope || 'independent',
+        },
+        'permen:resources:filters',
+    );
 
     const breadcrumbs: BreadcrumbItem[] = [
         { title: 'Dashboard', href: '/dashboard' },
         { title: 'Resources', href: resources.index().url },
     ];
 
-    (ResourcesIndex as typeof ResourcesIndex & { layout: { breadcrumbs: BreadcrumbItem[] } }).layout = {
+    (
+        ResourcesIndex as typeof ResourcesIndex & {
+            layout: { breadcrumbs: BreadcrumbItem[] };
+        }
+    ).layout = {
         breadcrumbs,
     };
 
@@ -72,9 +83,16 @@ export default function ResourcesIndex({
             description="Store and organize your reference materials"
             createHref={resources.create().url}
             createLabel="New Resource"
+            createAction={
+                <Button onClick={() => setIsResourceDrawerOpen(true)}>
+                    <Plus className="size-5" />
+                    New Resource
+                </Button>
+            }
             emptyTitle="No resources yet"
             emptyDescription="Save your first resource to build your knowledge base."
             emptyActionLabel="Add Resource"
+            emptyActionOnClick={() => setIsResourceDrawerOpen(true)}
             isEmpty={resourcesData.data.length === 0}
             paginationLinks={resourcesData.links}
             filterBar={
@@ -106,7 +124,7 @@ export default function ResourcesIndex({
                 {resourcesData.data.map((resource) => (
                     <div
                         key={resource.id}
-                        className="flex items-center justify-between gap-2 rounded-md border border-outline-variant p-4 transition-colors hover:bg-on-surface/5 border-outline-variant hover:bg-on-surface/8"
+                        className="border-outline-variant hover:bg-on-surface/5 border-outline-variant hover:bg-on-surface/8 flex items-center justify-between gap-2 rounded-md border p-4 transition-colors"
                     >
                         <Link
                             href={resources.show(resource.id).url}
@@ -118,25 +136,39 @@ export default function ResourcesIndex({
                                     {formatLabel(resource.type)}
                                 </Badge>
                                 {resource.project && (
-                                    <RelatedLink href={projects.show(resource.project.id).url}>
+                                    <RelatedLink
+                                        href={
+                                            projects.show(resource.project.id)
+                                                .url
+                                        }
+                                    >
                                         {resource.project.title}
                                     </RelatedLink>
                                 )}
                                 {resource.goal && (
-                                    <RelatedLink href={goals.show(resource.goal.id).url} tone="blue">
+                                    <RelatedLink
+                                        href={goals.show(resource.goal.id).url}
+                                        tone="blue"
+                                    >
                                         {resource.goal.title}
                                     </RelatedLink>
                                 )}
                                 {resource.learning_item && (
                                     <RelatedLink
-                                        href={learningItems.show(resource.learning_item.id).url}
+                                        href={
+                                            learningItems.show(
+                                                resource.learning_item.id,
+                                            ).url
+                                        }
                                         tone="purple"
                                     >
                                         {resource.learning_item.title}
                                     </RelatedLink>
                                 )}
                             </div>
-                            <ItemDescription>{stripMarkdown(resource.description)}</ItemDescription>
+                            <ItemDescription>
+                                {stripMarkdown(resource.description)}
+                            </ItemDescription>
                         </Link>
                         <Button
                             variant="ghost"
@@ -151,6 +183,10 @@ export default function ResourcesIndex({
                     </div>
                 ))}
             </CrudList>
+            <ResourceDrawer
+                open={isResourceDrawerOpen}
+                onClose={() => setIsResourceDrawerOpen(false)}
+            />
         </CrudIndexLayout>
     );
 }

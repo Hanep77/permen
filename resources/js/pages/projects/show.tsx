@@ -1,11 +1,8 @@
 'use client';
 
-import { Link } from '@inertiajs/react';
-import { Calendar, Clock, Plus, Target } from 'lucide-react';
-import resources from '@/routes/resources';
+import { Calendar, Clock, Target } from 'lucide-react';
 import projects from '@/routes/projects';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { MarkdownContent } from '@/components/ui/markdown-content';
 import {
@@ -14,6 +11,7 @@ import {
 } from '@/components/projects/project-layout';
 import { NewTodoButton } from '@/components/todos/todo-drawer';
 import { NewNoteButton } from '@/components/notes/new-note-button';
+import { NewResourceButton } from '@/components/resources/resource-drawer';
 import type { BreadcrumbItem } from '@/types/navigation';
 
 interface Props {
@@ -134,17 +132,17 @@ export default function ProjectsShow({ project }: Props) {
                                 label="Add Note"
                                 className="w-full justify-start"
                             />
-                            <Button
+                            <NewResourceButton
+                                preset={{
+                                    project: {
+                                        id: project.id,
+                                        title: project.title,
+                                    },
+                                }}
                                 variant="outline"
-                                as={Link}
-                                href={resources.create.url({
-                                    query: { project_id: project.id },
-                                })}
+                                label="Add Resource"
                                 className="w-full justify-start"
-                            >
-                                <Plus className="size-4" />
-                                Add Resource
-                            </Button>
+                            />
                             <NewTodoButton
                                 preset={{
                                     project: {
