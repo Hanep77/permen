@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import { CalendarDays, ChevronLeft, ChevronRight, MapPin } from 'lucide-react';
 import calendar from '@/routes/calendar';
@@ -45,10 +45,18 @@ interface Props {
 
 const weekdayLabels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
+const DAY_HEIGHT = 1344;
+
 const typeChipClasses: Record<CalendarItem['type'], string> = {
     schedule: 'bg-primary-container text-on-primary-container',
     event: 'bg-secondary-container text-on-secondary-container',
     todo: 'bg-tertiary-container text-on-tertiary-container',
+};
+
+const typeBlockClasses: Record<CalendarItem['type'], string> = {
+    schedule: 'border-primary bg-primary-container text-on-primary-container',
+    event: 'border-secondary bg-secondary-container text-on-secondary-container',
+    todo: 'border-tertiary bg-tertiary-container text-on-tertiary-container',
 };
 
 const typeLabels: Record<CalendarItem['type'], string> = {
@@ -173,6 +181,115 @@ function itemTimeLabel(item: CalendarItem): string {
     return `${startLabel} – ${endLabel}`;
 }
 
+interface TimedBlock {
+    item: CalendarItem;
+    startMinutes: number;
+    endMinutes: number;
+    lane: number;
+    laneCount: number;
+}
+
+function buildTimedBlocks(
+    items: CalendarItem[],
+    selectedDate: string,
+): TimedBlock[] {
+    const dayStart = new Date(`${selectedDate}T00:00:00`);
+    const dayEnd = new Date(dayStart);
+    dayEnd.setDate(dayEnd.getDate() + 1);
+
+    const blocks: TimedBlock[] = items
+        .filter((item) => item.type !== 'todo' && !item.all_day)
+        .map((item) => {
+            const rawStart = new Date(item.starts_at);
+            const rawEnd = item.ends_at
+                ? new Date(item.ends_at)
+                : new Date(rawStart.getTime() + 30 * 60 * 1000);
+            const startMs = Math.max(rawStart.getTime(), dayStart.getTime());
+            let endMs = Math.min(rawEnd.getTime(), dayEnd.getTime());
+
+            if (endMs <= startMs) {
+                endMs = Math.min(dayEnd.getTime(), startMs + 30 * 60 * 1000);
+            }
+
+            return {
+                item,
+                startMinutes: (startMs - dayStart.getTime()) / 60000,
+                endMinutes: (endMs - dayStart.getTime()) / 60000,
+                lane: 0,
+                laneCount: 1,
+            };
+        })
+        .filter((block) => block.startMinutes < 1440 && block.endMinutes > 0)
+        .sort(
+            (a, b) =>
+                a.startMinutes - b.startMinutes || a.endMinutes - b.endMinutes,
+        );
+
+    const laneEnds: number[] = [];
+
+    for (const block of blocks) {
+        let lane = laneEnds.findIndex((end) => end <= block.startMinutes);
+
+        if (lane === -1) {
+            lane = laneEnds.length;
+            laneEnds.push(block.endMinutes);
+        } else {
+            laneEnds[lane] = block.endMinutes;
+        }
+
+        block.lane = lane;
+    }
+
+    for (const block of blocks) {
+        const overlapping = blocks.filter(
+            (other) =>
+                other.startMinutes < block.endMinutes &&
+                other.endMinutes > block.startMinutes,
+        );
+
+        block.laneCount =
+            Math.max(...overlapping.map((other) => other.lane), block.lane) + 1;
+    }
+
+    return blocks;
+}
+
+function AgendaItemRow({ item }: { item: CalendarItem }) {
+    return (
+        <Link
+            href={itemHref(item)}
+            className="divide-outline-variant flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0 hover:opacity-80"
+        >
+            <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                    <p className="text-body-large text-on-surface truncate">
+                        {item.title}
+                    </p>
+                    <Badge variant="outline" className="h-6 text-[11px]">
+                        {typeLabels[item.type]}
+                    </Badge>
+                    {item.type === 'todo' && item.status ? (
+                        <StatusBadge
+                            value={item.status}
+                            variants={statusVariants.todo}
+                        />
+                    ) : null}
+                </div>
+                <div className="text-body-small text-on-surface-variant mt-1 flex flex-wrap items-center gap-2">
+                    <span>{itemTimeLabel(item)}</span>
+                    {item.location ? (
+                        <span className="inline-flex items-center gap-1">
+                            <MapPin className="size-3.5" />
+                            {item.location}
+                        </span>
+                    ) : null}
+                    {item.meta ? <span>{item.meta}</span> : null}
+                </div>
+            </div>
+        </Link>
+    );
+}
+
 export default function CalendarIndex({
     month,
     prevMonth,
@@ -242,7 +359,40 @@ export default function CalendarIndex({
         return map;
     }, [items]);
 
-    const selectedItems = itemsByDate.get(selectedDate) ?? [];
+    const selectedItems = useMemo(
+        () => itemsByDate.get(selectedDate) ?? [],
+        [itemsByDate, selectedDate],
+    );
+    const allDayItems = useMemo(
+        () =>
+            selectedItems.filter(
+                (item) => item.all_day || item.type === 'todo',
+            ),
+        [selectedItems],
+    );
+    const timedBlocks = useMemo(
+        () => buildTimedBlocks(selectedItems, selectedDate),
+        [selectedItems, selectedDate],
+    );
+    const timelineRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        const container = timelineRef.current;
+
+        if (!container || timedBlocks.length === 0) {
+            return;
+        }
+
+        const earliestMinutes = Math.min(
+            ...timedBlocks.map((block) => block.startMinutes),
+        );
+
+        container.scrollTop = Math.max(
+            0,
+            (earliestMinutes / 1440) * container.scrollHeight - 40,
+        );
+    }, [selectedDate, timedBlocks]);
+
     const monthLabel = parseDateOnly(`${month}-01`).toLocaleDateString(
         undefined,
         {
@@ -493,51 +643,146 @@ export default function CalendarIndex({
                                 No schedules, events or todos on this day.
                             </p>
                         ) : (
-                            <div className="divide-outline-variant divide-y">
-                                {selectedItems.map((item) => (
-                                    <Link
-                                        key={`${item.type}-${item.id}-${item.starts_at}`}
-                                        href={itemHref(item)}
-                                        className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0 hover:opacity-80"
-                                    >
-                                        <div className="min-w-0">
-                                            <div className="flex flex-wrap items-center gap-2">
-                                                <p className="text-body-large text-on-surface truncate">
-                                                    {item.title}
-                                                </p>
-                                                <Badge
-                                                    variant="outline"
-                                                    className="h-6 text-[11px]"
-                                                >
-                                                    {typeLabels[item.type]}
-                                                </Badge>
-                                                {item.type === 'todo' &&
-                                                item.status ? (
-                                                    <StatusBadge
-                                                        value={item.status}
-                                                        variants={
-                                                            statusVariants.todo
-                                                        }
-                                                    />
-                                                ) : null}
-                                            </div>
-                                            <div className="text-body-small text-on-surface-variant mt-1 flex flex-wrap items-center gap-2">
-                                                <span>
-                                                    {itemTimeLabel(item)}
-                                                </span>
-                                                {item.location ? (
-                                                    <span className="inline-flex items-center gap-1">
-                                                        <MapPin className="size-3.5" />
-                                                        {item.location}
-                                                    </span>
-                                                ) : null}
-                                                {item.meta ? (
-                                                    <span>{item.meta}</span>
-                                                ) : null}
+                            <div className="space-y-6">
+                                {allDayItems.length > 0 ? (
+                                    <div>
+                                        <h4 className="text-label-large text-on-surface-variant mb-2">
+                                            All day &amp; due
+                                        </h4>
+                                        <div className="divide-outline-variant divide-y">
+                                            {allDayItems.map((item) => (
+                                                <AgendaItemRow
+                                                    key={`${item.type}-${item.id}-${item.starts_at}`}
+                                                    item={item}
+                                                />
+                                            ))}
+                                        </div>
+                                    </div>
+                                ) : null}
+
+                                {timedBlocks.length > 0 ? (
+                                    <div>
+                                        <h4 className="text-label-large text-on-surface-variant mb-2">
+                                            Time blocks
+                                        </h4>
+                                        <div
+                                            ref={timelineRef}
+                                            className="border-outline-variant relative max-h-[600px] overflow-y-auto rounded-md border"
+                                        >
+                                            <div
+                                                className="relative flex"
+                                                style={{ height: DAY_HEIGHT }}
+                                            >
+                                                <div className="border-outline-variant relative flex w-14 shrink-0 flex-col border-r">
+                                                    {Array.from(
+                                                        { length: 24 },
+                                                        (_, hour) => (
+                                                            <div
+                                                                key={hour}
+                                                                className="border-outline-variant relative min-h-0 flex-1 border-t"
+                                                            >
+                                                                <span className="text-on-surface-variant absolute top-1 right-2 text-[11px]">
+                                                                    {String(
+                                                                        hour,
+                                                                    ).padStart(
+                                                                        2,
+                                                                        '0',
+                                                                    )}
+                                                                    :00
+                                                                </span>
+                                                            </div>
+                                                        ),
+                                                    )}
+                                                </div>
+                                                <div className="relative flex-1">
+                                                    {Array.from(
+                                                        { length: 24 },
+                                                        (_, hour) => (
+                                                            <div
+                                                                key={hour}
+                                                                className="border-outline-variant pointer-events-none absolute right-0 left-0 border-t"
+                                                                style={{
+                                                                    top: `${(hour / 24) * 100}%`,
+                                                                }}
+                                                            />
+                                                        ),
+                                                    )}
+                                                    {timedBlocks.map(
+                                                        (block, index) => {
+                                                            const top = `${(block.startMinutes / 1440) * 100}%`;
+                                                            const height = `${((block.endMinutes - block.startMinutes) / 1440) * 100}%`;
+                                                            const isCompact =
+                                                                block.endMinutes -
+                                                                    block.startMinutes <
+                                                                45;
+                                                            const timeLabel =
+                                                                itemTimeLabel(
+                                                                    block.item,
+                                                                );
+
+                                                            return (
+                                                                <div
+                                                                    key={`${block.item.type}-${block.item.id}-${block.item.starts_at}-${index}`}
+                                                                    className="absolute z-10 px-0.5"
+                                                                    style={{
+                                                                        top,
+                                                                        height,
+                                                                        left: `${(block.lane / block.laneCount) * 100}%`,
+                                                                        width: `${100 / block.laneCount}%`,
+                                                                    }}
+                                                                >
+                                                                    <Link
+                                                                        href={itemHref(
+                                                                            block.item,
+                                                                        )}
+                                                                        title={`${block.item.title} · ${timeLabel}`}
+                                                                        className={cn(
+                                                                            'flex h-full min-w-0 overflow-hidden rounded-md border-l-4 shadow-sm transition hover:brightness-95',
+                                                                            isCompact
+                                                                                ? 'items-center gap-1.5 px-2'
+                                                                                : 'flex-col gap-0.5 px-2 py-1',
+                                                                            typeBlockClasses[
+                                                                                block
+                                                                                    .item
+                                                                                    .type
+                                                                            ],
+                                                                        )}
+                                                                    >
+                                                                        <span
+                                                                            className={cn(
+                                                                                'min-w-0 truncate text-xs leading-tight font-medium',
+                                                                                !isCompact &&
+                                                                                    'w-full',
+                                                                            )}
+                                                                        >
+                                                                            {
+                                                                                block
+                                                                                    .item
+                                                                                    .title
+                                                                            }
+                                                                        </span>
+                                                                        <span
+                                                                            className={cn(
+                                                                                'truncate text-[11px] leading-tight opacity-80',
+                                                                                isCompact
+                                                                                    ? 'shrink-0'
+                                                                                    : 'w-full',
+                                                                            )}
+                                                                        >
+                                                                            {
+                                                                                timeLabel
+                                                                            }
+                                                                        </span>
+                                                                    </Link>
+                                                                </div>
+                                                            );
+                                                        },
+                                                    )}
+                                                </div>
                                             </div>
                                         </div>
-                                    </Link>
-                                ))}
+                                    </div>
+                                ) : null}
                             </div>
                         )}
                     </CardContent>
