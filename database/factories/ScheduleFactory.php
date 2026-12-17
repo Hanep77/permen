@@ -25,6 +25,10 @@ class ScheduleFactory extends Factory
             'ends_at' => $startsAt->copy()->addHour(),
             'all_day' => false,
             'recurrence' => ScheduleRecurrence::None->value,
+            'recurrence_interval' => 1,
+            'recurrence_days' => null,
+            'recurrence_month_day' => null,
+            'recurrence_ends_at' => null,
         ];
     }
 }

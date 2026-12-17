@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useForm } from '@inertiajs/react';
 import events from '@/routes/events';
+import { DateTime24Input } from '@/components/ui/date-time-24-input';
 import { Input } from '@/components/ui/input';
 import { MarkdownEditor } from '@/components/ui/markdown-editor';
 import { FormActions } from '@/components/ui/form-actions';
@@ -182,7 +183,7 @@ export function EventForm({
                 All day
             </label>
 
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-4">
                 {data.all_day ? (
                     <>
                         <Input
@@ -217,23 +218,17 @@ export function EventForm({
                     </>
                 ) : (
                     <>
-                        <Input
+                        <DateTime24Input
                             label="Starts At"
-                            type="datetime-local"
-                            value={data.starts_at.slice(0, 16)}
-                            onChange={(event) =>
-                                setData('starts_at', event.target.value)
-                            }
+                            value={data.starts_at}
+                            onChange={(value) => setData('starts_at', value)}
                             error={errors.starts_at}
                             required
                         />
-                        <Input
+                        <DateTime24Input
                             label="Ends At (Optional)"
-                            type="datetime-local"
-                            value={data.ends_at.slice(0, 16)}
-                            onChange={(event) =>
-                                setData('ends_at', event.target.value)
-                            }
+                            value={data.ends_at}
+                            onChange={(value) => setData('ends_at', value)}
                             error={errors.ends_at}
                         />
                     </>

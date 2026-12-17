@@ -3,13 +3,16 @@
 import { useEffect, useState } from 'react';
 import { useForm } from '@inertiajs/react';
 import schedules from '@/routes/schedules';
+import { DateTime24Input } from '@/components/ui/date-time-24-input';
 import { Input } from '@/components/ui/input';
 import { MarkdownEditor } from '@/components/ui/markdown-editor';
 import { Select } from '@/components/ui/select';
 import { FormActions } from '@/components/ui/form-actions';
 import {
+    cn,
     dateTimeInputValueFromNow,
     localDateTimeInputToIso,
+    toDateInputValue,
     toDateTimeInputValue,
 } from '@/lib/utils';
 
@@ -22,6 +25,10 @@ export interface ScheduleRecord {
     ends_at: string | null;
     all_day: boolean;
     recurrence: string;
+    recurrence_interval: number | null;
+    recurrence_days: number[] | null;
+    recurrence_month_day: number | null;
+    recurrence_ends_at: string | null;
 }
 
 interface ScheduleFormProps {
@@ -46,6 +53,10 @@ interface FormValues {
     ends_at: string;
     all_day: boolean;
     recurrence: string;
+    recurrence_interval: string;
+    recurrence_days: number[];
+    recurrence_month_day: string;
+    recurrence_ends_at: string;
 }
 
 const recurrenceOptions = [
@@ -54,6 +65,33 @@ const recurrenceOptions = [
     { value: 'weekly', label: 'Weekly' },
     { value: 'monthly', label: 'Monthly' },
 ];
+
+const weekdayOptions = [
+    { value: 1, label: 'Mon' },
+    { value: 2, label: 'Tue' },
+    { value: 3, label: 'Wed' },
+    { value: 4, label: 'Thu' },
+    { value: 5, label: 'Fri' },
+    { value: 6, label: 'Sat' },
+    { value: 7, label: 'Sun' },
+];
+
+const monthDayOptions = [
+    { value: '', label: 'Same day as start date' },
+    { value: '-1', label: 'Last day of month' },
+    ...Array.from({ length: 31 }, (_, index) => ({
+        value: String(index + 1),
+        label: `Day ${index + 1}`,
+    })),
+];
+
+function weekdayFromDate(value: string): number {
+    const [year, month, day] = value.slice(0, 10).split('-').map(Number);
+    const date = new Date(year, (month ?? 1) - 1, day ?? 1);
+    const weekday = date.getDay();
+
+    return weekday === 0 ? 7 : weekday;
+}
 
 function buildInitial(
     mode: 'create' | 'edit',
@@ -68,6 +106,16 @@ function buildInitial(
             ends_at: toDateTimeInputValue(schedule.ends_at),
             all_day: Boolean(schedule.all_day),
             recurrence: schedule.recurrence,
+            recurrence_interval: String(schedule.recurrence_interval ?? 1),
+            recurrence_days: Array.isArray(schedule.recurrence_days)
+                ? schedule.recurrence_days.map(Number)
+                : [],
+            recurrence_month_day:
+                schedule.recurrence_month_day !== null &&
+                schedule.recurrence_month_day !== undefined
+                    ? String(schedule.recurrence_month_day)
+                    : '',
+            recurrence_ends_at: toDateInputValue(schedule.recurrence_ends_at),
         };
     }
 
@@ -79,10 +127,21 @@ function buildInitial(
         ends_at: dateTimeInputValueFromNow(1, 10),
         all_day: false,
         recurrence: 'none',
+        recurrence_interval: '1',
+        recurrence_days: [],
+        recurrence_month_day: '',
+        recurrence_ends_at: '',
     };
 }
 
 function normalizePayload(values: FormValues) {
+    const recurrenceDays =
+        values.recurrence === 'weekly'
+            ? values.recurrence_days.length > 0
+                ? [...values.recurrence_days].sort((a, b) => a - b)
+                : [weekdayFromDate(values.starts_at)]
+            : null;
+
     return {
         ...values,
         description: values.description === '' ? null : values.description,
@@ -96,6 +155,20 @@ function normalizePayload(values: FormValues) {
                 : values.all_day
                   ? `${values.ends_at.slice(0, 10)}T23:59:59`
                   : localDateTimeInputToIso(values.ends_at),
+        recurrence_interval: Math.max(
+            1,
+            Number(values.recurrence_interval || '1'),
+        ),
+        recurrence_days: recurrenceDays,
+        recurrence_month_day:
+            values.recurrence === 'monthly' &&
+            values.recurrence_month_day !== ''
+                ? Number(values.recurrence_month_day)
+                : null,
+        recurrence_ends_at:
+            values.recurrence === 'none' || values.recurrence_ends_at === ''
+                ? null
+                : values.recurrence_ends_at,
     };
 }
 
@@ -121,6 +194,37 @@ export function ScheduleForm({
     useEffect(() => {
         onDirtyChange?.(isDirty);
     }, [isDirty, onDirtyChange]);
+
+    const handleRecurrenceChange = (value: string) => {
+        setData('recurrence', value);
+
+        if (value === 'weekly' && data.recurrence_days.length === 0) {
+            setData('recurrence_days', [weekdayFromDate(data.starts_at)]);
+        }
+
+        if (value === 'none') {
+            setData('recurrence_interval', '1');
+            setData('recurrence_days', []);
+            setData('recurrence_month_day', '');
+            setData('recurrence_ends_at', '');
+        }
+    };
+
+    const toggleWeekday = (day: number) => {
+        setData(
+            'recurrence_days',
+            data.recurrence_days.includes(day)
+                ? data.recurrence_days.filter((value) => value !== day)
+                : [...data.recurrence_days, day].sort((a, b) => a - b),
+        );
+    };
+
+    const intervalUnit =
+        data.recurrence === 'daily'
+            ? 'days'
+            : data.recurrence === 'weekly'
+              ? 'weeks'
+              : 'months';
 
     const handleSubmit = (event: React.FormEvent) => {
         event.preventDefault();
@@ -171,13 +275,106 @@ export function ScheduleForm({
                     label="Recurrence"
                     value={data.recurrence}
                     onChange={(event) =>
-                        setData('recurrence', event.target.value)
+                        handleRecurrenceChange(event.target.value)
                     }
                     options={recurrenceOptions}
                     error={errors.recurrence}
                     required
                 />
             </div>
+
+            {data.recurrence !== 'none' ? (
+                <div className="border-outline-variant space-y-4 rounded-md border p-4">
+                    <div className="grid gap-4 sm:grid-cols-2">
+                        <Input
+                            label={`Repeat every (${intervalUnit})`}
+                            type="number"
+                            min={1}
+                            max={52}
+                            value={data.recurrence_interval}
+                            onChange={(event) =>
+                                setData(
+                                    'recurrence_interval',
+                                    event.target.value,
+                                )
+                            }
+                            error={errors.recurrence_interval}
+                            required
+                        />
+                        {data.recurrence === 'monthly' ? (
+                            <Select
+                                label="Monthly on"
+                                value={data.recurrence_month_day}
+                                onChange={(event) =>
+                                    setData(
+                                        'recurrence_month_day',
+                                        event.target.value,
+                                    )
+                                }
+                                options={monthDayOptions}
+                                error={errors.recurrence_month_day}
+                            />
+                        ) : null}
+                    </div>
+
+                    {data.recurrence === 'weekly' ? (
+                        <div className="space-y-1.5">
+                            <p className="text-label-medium text-on-surface-variant">
+                                Repeat on
+                            </p>
+                            <div className="flex flex-wrap gap-2">
+                                {weekdayOptions.map((day) => {
+                                    const isSelected =
+                                        data.recurrence_days.includes(
+                                            day.value,
+                                        );
+
+                                    return (
+                                        <label
+                                            key={day.value}
+                                            className={cn(
+                                                'text-label-medium inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 transition-colors',
+                                                isSelected
+                                                    ? 'border-primary bg-primary-container text-on-primary-container'
+                                                    : 'border-outline-variant text-on-surface-variant hover:bg-on-surface/5',
+                                            )}
+                                        >
+                                            <input
+                                                type="checkbox"
+                                                checked={isSelected}
+                                                onChange={() =>
+                                                    toggleWeekday(day.value)
+                                                }
+                                                className="accent-primary size-3.5"
+                                            />
+                                            {day.label}
+                                        </label>
+                                    );
+                                })}
+                            </div>
+                            {errors.recurrence_days ? (
+                                <p
+                                    className="text-body-small text-error"
+                                    role="alert"
+                                >
+                                    {errors.recurrence_days}
+                                </p>
+                            ) : null}
+                        </div>
+                    ) : null}
+
+                    <Input
+                        label="Repeat until (optional)"
+                        type="date"
+                        value={data.recurrence_ends_at}
+                        min={data.starts_at.slice(0, 10)}
+                        onChange={(event) =>
+                            setData('recurrence_ends_at', event.target.value)
+                        }
+                        error={errors.recurrence_ends_at}
+                    />
+                </div>
+            ) : null}
 
             <label className="text-body-medium text-on-surface flex cursor-pointer items-center gap-2">
                 <input
@@ -191,7 +388,7 @@ export function ScheduleForm({
                 All day
             </label>
 
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-4">
                 {data.all_day ? (
                     <>
                         <Input
@@ -226,23 +423,17 @@ export function ScheduleForm({
                     </>
                 ) : (
                     <>
-                        <Input
+                        <DateTime24Input
                             label="Starts At"
-                            type="datetime-local"
-                            value={data.starts_at.slice(0, 16)}
-                            onChange={(event) =>
-                                setData('starts_at', event.target.value)
-                            }
+                            value={data.starts_at}
+                            onChange={(value) => setData('starts_at', value)}
                             error={errors.starts_at}
                             required
                         />
-                        <Input
+                        <DateTime24Input
                             label="Ends At (Optional)"
-                            type="datetime-local"
-                            value={data.ends_at.slice(0, 16)}
-                            onChange={(event) =>
-                                setData('ends_at', event.target.value)
-                            }
+                            value={data.ends_at}
+                            onChange={(value) => setData('ends_at', value)}
                             error={errors.ends_at}
                         />
                     </>

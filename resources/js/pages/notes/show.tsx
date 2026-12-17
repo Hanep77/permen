@@ -14,6 +14,7 @@ import notes from '@/routes/notes';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { MarkdownEditor } from '@/components/ui/markdown-editor';
+import { formatTimeValue } from '@/lib/utils';
 import type { BreadcrumbItem } from '@/types/navigation';
 
 interface ParentOption {
@@ -65,10 +66,7 @@ function formatNoteDate(value: string | null | undefined): string {
     const now = new Date();
 
     if (date.toDateString() === now.toDateString()) {
-        return date.toLocaleTimeString(undefined, {
-            hour: 'numeric',
-            minute: '2-digit',
-        });
+        return formatTimeValue(date);
     }
 
     return date.toLocaleDateString(undefined, {

@@ -17,6 +17,7 @@ use App\Http\Controllers\QuickAddTodoController;
 use App\Http\Controllers\ResourceController;
 use App\Http\Controllers\RestoreController;
 use App\Http\Controllers\ScheduleController;
+use App\Http\Controllers\ScheduleExceptionController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\TodoController;
 use Illuminate\Support\Facades\Route;
@@ -61,6 +62,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('learning-items/{learning_item}/resources', [LearningItemController::class, 'resources'])->name('learning-items.resources');
 
     Route::resource('schedules', ScheduleController::class);
+    Route::post('schedules/{schedule}/exceptions', [ScheduleExceptionController::class, 'store'])->name('schedules.exceptions.store');
+    Route::delete('schedules/{schedule}/exceptions/{exception}', [ScheduleExceptionController::class, 'destroy'])->name('schedules.exceptions.destroy');
     Route::resource('events', EventController::class);
     Route::resource('journal', JournalEntryController::class);
     Route::post('habits/{habit}/check-ins', HabitCheckInController::class)->name('habits.check-ins');

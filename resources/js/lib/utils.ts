@@ -96,6 +96,25 @@ export function dateTimeInputValueFromNow(
     return `${date.getFullYear()}-${month}-${day}T${hours}:${minutes}`;
 }
 
+export function formatTimeValue(
+    value: Date | string | null | undefined,
+    includeSeconds = false,
+): string {
+    if (!value) {
+        return '';
+    }
+
+    const date = typeof value === 'string' ? new Date(value) : value;
+
+    if (Number.isNaN(date.getTime())) {
+        return '';
+    }
+
+    const time = `${padNumber(date.getHours())}:${padNumber(date.getMinutes())}`;
+
+    return includeSeconds ? `${time}:${padNumber(date.getSeconds())}` : time;
+}
+
 export function formatDateTimeValue(
     value: string | null | undefined,
     allDay = false,
@@ -114,13 +133,12 @@ export function formatDateTimeValue(
     }
 
     const date = new Date(value);
-
-    return date.toLocaleString(undefined, {
+    const datePart = date.toLocaleDateString(undefined, {
         weekday: 'short',
         year: 'numeric',
         month: 'short',
         day: 'numeric',
-        hour: 'numeric',
-        minute: '2-digit',
     });
+
+    return `${datePart}, ${formatTimeValue(date)}`;
 }

@@ -15,6 +15,7 @@ import {
 } from '@/components/crud';
 import { NewNoteButton } from '@/components/notes/new-note-button';
 import { stripMarkdown } from '@/components/ui/markdown-content';
+import { formatTimeValue } from '@/lib/utils';
 import type { BreadcrumbItem } from '@/types/navigation';
 
 interface NoteRecord {
@@ -50,10 +51,7 @@ function formatNoteDate(value: string | null | undefined): string {
     const now = new Date();
 
     if (date.toDateString() === now.toDateString()) {
-        return date.toLocaleTimeString(undefined, {
-            hour: 'numeric',
-            minute: '2-digit',
-        });
+        return formatTimeValue(date);
     }
 
     return date.toLocaleDateString(undefined, {

@@ -38,6 +38,7 @@ import {
     statusVariants,
     type RelatedRef,
 } from '@/components/crud';
+import { formatTimeValue } from '@/lib/utils';
 import type { BreadcrumbItem } from '@/types/navigation';
 import { dashboard } from '@/routes';
 
@@ -160,12 +161,12 @@ function formatDateTime(value: string | null): string {
         return 'Just now';
     }
 
-    return new Date(value).toLocaleString(undefined, {
+    const date = new Date(value);
+
+    return `${date.toLocaleDateString(undefined, {
         month: 'short',
         day: 'numeric',
-        hour: 'numeric',
-        minute: '2-digit',
-    });
+    })}, ${formatTimeValue(date)}`;
 }
 
 function ProgressBar({
@@ -467,16 +468,8 @@ export default function Dashboard({
                                                         ? formatDate(
                                                               item.starts_at,
                                                           )
-                                                        : new Date(
+                                                        : formatDateTime(
                                                               item.starts_at,
-                                                          ).toLocaleString(
-                                                              undefined,
-                                                              {
-                                                                  month: 'short',
-                                                                  day: 'numeric',
-                                                                  hour: 'numeric',
-                                                                  minute: '2-digit',
-                                                              },
                                                           )}
                                                 </span>
                                             </Link>

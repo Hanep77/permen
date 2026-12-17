@@ -47,6 +47,7 @@ import search from '@/routes/search';
 import notificationsRoute from '@/routes/notifications';
 import type { AppLayoutProps, Navigation } from '@/types';
 import { extractHref } from '@/types/navigation';
+import { formatTimeValue } from '@/lib/utils';
 
 interface NotificationItem {
     id: string;
@@ -67,12 +68,12 @@ function formatNotificationDate(value: string | null): string {
         return '';
     }
 
-    return new Date(value).toLocaleString(undefined, {
+    const date = new Date(value);
+
+    return `${date.toLocaleDateString(undefined, {
         month: 'short',
         day: 'numeric',
-        hour: 'numeric',
-        minute: '2-digit',
-    });
+    })}, ${formatTimeValue(date)}`;
 }
 
 function isItemActive(itemHref: string, currentUrl: string): boolean {

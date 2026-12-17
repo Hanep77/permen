@@ -11,7 +11,12 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { StatusBadge, statusVariants } from '@/components/crud';
-import { cn, dateInputValueFromNow, formatDateOnlyValue } from '@/lib/utils';
+import {
+    cn,
+    dateInputValueFromNow,
+    formatDateOnlyValue,
+    formatTimeValue,
+} from '@/lib/utils';
 import type { BreadcrumbItem } from '@/types/navigation';
 
 interface CalendarItem {
@@ -143,37 +148,27 @@ function itemTimeLabel(item: CalendarItem): string {
     }
 
     const start = new Date(item.starts_at);
-    const startTime = start.toLocaleTimeString(undefined, {
-        hour: 'numeric',
-        minute: '2-digit',
-    });
+    const startTime = formatTimeValue(start);
 
     if (!item.ends_at) {
         return startTime;
     }
 
     const end = new Date(item.ends_at);
-    const endTime = end.toLocaleTimeString(undefined, {
-        hour: 'numeric',
-        minute: '2-digit',
-    });
+    const endTime = formatTimeValue(end);
 
     if (formatYmd(start) === formatYmd(end)) {
         return `${startTime} – ${endTime}`;
     }
 
-    const startLabel = start.toLocaleString(undefined, {
+    const startLabel = `${formatDateOnlyValue(item.starts_at, {
         month: 'short',
         day: 'numeric',
-        hour: 'numeric',
-        minute: '2-digit',
-    });
-    const endLabel = end.toLocaleString(undefined, {
+    })}, ${startTime}`;
+    const endLabel = `${formatDateOnlyValue(item.ends_at, {
         month: 'short',
         day: 'numeric',
-        hour: 'numeric',
-        minute: '2-digit',
-    });
+    })}, ${endTime}`;
 
     return `${startLabel} – ${endLabel}`;
 }
