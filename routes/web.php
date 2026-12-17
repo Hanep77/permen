@@ -1,7 +1,11 @@
 <?php
 
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\EventController;
 use App\Http\Controllers\GoalController;
+use App\Http\Controllers\HabitCheckInController;
+use App\Http\Controllers\HabitController;
+use App\Http\Controllers\JournalEntryController;
 use App\Http\Controllers\LearningItemController;
 use App\Http\Controllers\NoteController;
 use App\Http\Controllers\NotificationController;
@@ -11,6 +15,7 @@ use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\QuickAddTodoController;
 use App\Http\Controllers\ResourceController;
 use App\Http\Controllers\RestoreController;
+use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\TodoController;
 use Illuminate\Support\Facades\Route;
@@ -52,6 +57,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::resource('learning-items', LearningItemController::class)->names('learning-items');
     Route::get('learning-items/{learning_item}/todos', [LearningItemController::class, 'todos'])->name('learning-items.todos');
     Route::get('learning-items/{learning_item}/resources', [LearningItemController::class, 'resources'])->name('learning-items.resources');
+
+    Route::resource('schedules', ScheduleController::class);
+    Route::resource('events', EventController::class);
+    Route::resource('journal', JournalEntryController::class);
+    Route::post('habits/{habit}/check-ins', HabitCheckInController::class)->name('habits.check-ins');
+    Route::resource('habits', HabitController::class);
 });
 
 require __DIR__.'/settings.php';

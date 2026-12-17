@@ -82,6 +82,12 @@ export default function GoalsIndex({
             emptyDescription="Create your first goal to start tracking your objectives."
             emptyActionLabel="Create Goal"
             emptyActionOnClick={() => setIsGoalDrawerOpen(true)}
+            drawers={
+                <GoalDrawer
+                    open={isGoalDrawerOpen}
+                    onClose={() => setIsGoalDrawerOpen(false)}
+                />
+            }
             isEmpty={goalsData.data.length === 0}
             paginationLinks={goalsData.links}
             filterBar={
@@ -127,10 +133,6 @@ export default function GoalsIndex({
                     </CrudListItem>
                 ))}
             </CrudList>
-            <GoalDrawer
-                open={isGoalDrawerOpen}
-                onClose={() => setIsGoalDrawerOpen(false)}
-            />
         </CrudIndexLayout>
     );
 }

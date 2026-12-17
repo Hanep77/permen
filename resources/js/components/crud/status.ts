@@ -42,12 +42,28 @@ const priorityVariants: Record<string, BadgeVariant> = {
     medium: 'warning',
 };
 
+const habitStatusVariants: Record<string, BadgeVariant> = {
+    active: 'default',
+    paused: 'warning',
+    archived: 'secondary',
+};
+
+const journalMoodVariants: Record<string, BadgeVariant> = {
+    great: 'success',
+    good: 'success',
+    neutral: 'secondary',
+    low: 'warning',
+    bad: 'destructive',
+};
+
 export const statusVariants = {
     project: commonProjectStatusVariants,
     goal: commonProjectStatusVariants,
     todo: todoStatusVariants,
     opportunity: opportunityStatusVariants,
     priority: priorityVariants,
+    habit: habitStatusVariants,
+    mood: journalMoodVariants,
 };
 
 export const statusOptions: FilterOption[] = [
@@ -99,4 +115,40 @@ export const resourceTypeOptions: FilterOption[] = [
     { value: 'documentation', label: 'Documentation' },
     { value: 'website', label: 'Website' },
     { value: 'other', label: 'Other' },
+];
+
+export const scheduleRecurrenceOptions: FilterOption[] = [
+    { value: '', label: 'All Recurrences' },
+    { value: 'none', label: 'Does not repeat' },
+    { value: 'daily', label: 'Daily' },
+    { value: 'weekly', label: 'Weekly' },
+    { value: 'monthly', label: 'Monthly' },
+];
+
+export const eventWhenOptions: FilterOption[] = [
+    { value: '', label: 'All Times' },
+    { value: 'upcoming', label: 'Upcoming' },
+    { value: 'past', label: 'Past' },
+];
+
+export const journalMoodOptions: FilterOption[] = [
+    { value: '', label: 'All Moods' },
+    { value: 'great', label: 'Great' },
+    { value: 'good', label: 'Good' },
+    { value: 'neutral', label: 'Neutral' },
+    { value: 'low', label: 'Low' },
+    { value: 'bad', label: 'Bad' },
+];
+
+export const habitStatusOptions: FilterOption[] = [
+    { value: '', label: 'All Statuses' },
+    { value: 'active', label: 'Active' },
+    { value: 'paused', label: 'Paused' },
+    { value: 'archived', label: 'Archived' },
+];
+
+export const habitFrequencyOptions: FilterOption[] = [
+    { value: '', label: 'All Frequencies' },
+    { value: 'daily', label: 'Daily' },
+    { value: 'weekly', label: 'Weekly' },
 ];

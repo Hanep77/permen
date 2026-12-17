@@ -119,6 +119,12 @@ export default function TodosIndex({
             emptyDescription="Create your first todo to start tracking tasks."
             emptyActionLabel="Create Todo"
             emptyActionOnClick={() => setIsTodoDrawerOpen(true)}
+            drawers={
+                <TodoDrawer
+                    open={isTodoDrawerOpen}
+                    onClose={() => setIsTodoDrawerOpen(false)}
+                />
+            }
             isEmpty={todosData.data.length === 0}
             paginationLinks={todosData.links}
             filterBar={
@@ -220,10 +226,6 @@ export default function TodosIndex({
                     />
                 ))}
             </TodoList>
-            <TodoDrawer
-                open={isTodoDrawerOpen}
-                onClose={() => setIsTodoDrawerOpen(false)}
-            />
         </CrudIndexLayout>
     );
 }

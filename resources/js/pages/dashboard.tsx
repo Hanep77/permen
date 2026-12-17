@@ -18,11 +18,16 @@ import projects from '@/routes/projects';
 import opportunities from '@/routes/opportunities';
 import todos from '@/routes/todos';
 import notes from '@/routes/notes';
+import schedules from '@/routes/schedules';
+import events from '@/routes/events';
+import habits from '@/routes/habits';
+import journal from '@/routes/journal';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { QuickAddTodo } from '@/components/todos/quick-add-todo';
 import { NewTodoButton } from '@/components/todos/todo-drawer';
 import { NewGoalButton } from '@/components/goals/goal-drawer';
+import { HabitCheckButton } from '@/components/habits/habit-check-button';
 import {
     TodoList,
     TodoListItem,
@@ -80,10 +85,36 @@ interface DueOpportunity {
 }
 
 interface RecentItem {
-    type: 'goal' | 'project' | 'todo' | 'note';
+    type:
+        | 'goal'
+        | 'project'
+        | 'todo'
+        | 'note'
+        | 'schedule'
+        | 'event'
+        | 'journal'
+        | 'habit';
     id: number;
     title: string;
     updated_at: string | null;
+}
+
+interface DashboardHabit {
+    id: number;
+    title: string;
+    frequency: string;
+    checked_today: boolean;
+    current_streak: number;
+}
+
+interface AgendaItem {
+    type: 'event' | 'schedule';
+    id: number;
+    title: string;
+    starts_at: string;
+    all_day: boolean;
+    location: string | null;
+    meta: string | null;
 }
 
 interface Props {
@@ -94,6 +125,8 @@ interface Props {
     activeGoals: DashboardGoal[];
     opportunityPipeline: PipelineStage[];
     dueOpportunities: DueOpportunity[];
+    todayHabits: DashboardHabit[];
+    upcomingAgenda: AgendaItem[];
     recentItems: RecentItem[];
 }
 
@@ -105,6 +138,10 @@ const recentLinks: Record<
     project: { href: (id) => projects.show(id).url, label: 'Project' },
     todo: { href: (id) => todos.show(id).url, label: 'Todo' },
     note: { href: (id) => notes.show(id).url, label: 'Note' },
+    schedule: { href: (id) => schedules.show(id).url, label: 'Schedule' },
+    event: { href: (id) => events.show(id).url, label: 'Event' },
+    journal: { href: (id) => journal.show(id).url, label: 'Journal' },
+    habit: { href: (id) => habits.show(id).url, label: 'Habit' },
 };
 
 function formatDate(value: string | null): string {
@@ -170,6 +207,8 @@ export default function Dashboard({
     activeGoals,
     opportunityPipeline,
     dueOpportunities,
+    todayHabits,
+    upcomingAgenda,
     recentItems,
 }: Props) {
     const page = usePage<{ auth: { user: { name: string } } }>();
@@ -369,6 +408,87 @@ export default function Dashboard({
                         <Card>
                             <CardHeader className="pb-3">
                                 <div className="flex items-center justify-between gap-2">
+                                    <CardTitle>Upcoming agenda</CardTitle>
+                                    <div className="flex items-center gap-3">
+                                        <Link
+                                            href={events.index().url}
+                                            className="text-label-large text-primary inline-flex items-center gap-1 hover:underline"
+                                        >
+                                            Events
+                                        </Link>
+                                        <Link
+                                            href={schedules.index().url}
+                                            className="text-label-large text-primary inline-flex items-center gap-1 hover:underline"
+                                        >
+                                            Schedules
+                                        </Link>
+                                    </div>
+                                </div>
+                            </CardHeader>
+                            <CardContent className="pt-0">
+                                {upcomingAgenda.length === 0 ? (
+                                    <p className="text-body-medium text-on-surface-variant">
+                                        No events or schedules in the next 7
+                                        days.
+                                    </p>
+                                ) : (
+                                    <div className="divide-outline-variant divide-y">
+                                        {upcomingAgenda.map((item) => (
+                                            <Link
+                                                key={`${item.type}-${item.id}-${item.starts_at}`}
+                                                href={
+                                                    item.type === 'event'
+                                                        ? events.show(item.id)
+                                                              .url
+                                                        : schedules.show(
+                                                              item.id,
+                                                          ).url
+                                                }
+                                                className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0 hover:opacity-80"
+                                            >
+                                                <div className="min-w-0">
+                                                    <p className="text-body-medium text-on-surface truncate">
+                                                        {item.title}
+                                                    </p>
+                                                    <p className="text-body-small text-on-surface-variant">
+                                                        {item.type === 'event'
+                                                            ? 'Event'
+                                                            : 'Schedule'}
+                                                        {item.meta
+                                                            ? ` · ${item.meta}`
+                                                            : ''}
+                                                        {item.location
+                                                            ? ` · ${item.location}`
+                                                            : ''}
+                                                    </p>
+                                                </div>
+                                                <span className="text-body-small text-on-surface-variant shrink-0">
+                                                    {item.all_day
+                                                        ? formatDate(
+                                                              item.starts_at,
+                                                          )
+                                                        : new Date(
+                                                              item.starts_at,
+                                                          ).toLocaleString(
+                                                              undefined,
+                                                              {
+                                                                  month: 'short',
+                                                                  day: 'numeric',
+                                                                  hour: 'numeric',
+                                                                  minute: '2-digit',
+                                                              },
+                                                          )}
+                                                </span>
+                                            </Link>
+                                        ))}
+                                    </div>
+                                )}
+                            </CardContent>
+                        </Card>
+
+                        <Card>
+                            <CardHeader className="pb-3">
+                                <div className="flex items-center justify-between gap-2">
                                     <CardTitle>Active projects</CardTitle>
                                     <Link
                                         href={projects.index().url}
@@ -472,6 +592,61 @@ export default function Dashboard({
                                                     }
                                                 />
                                             </Link>
+                                        ))}
+                                    </div>
+                                )}
+                            </CardContent>
+                        </Card>
+
+                        <Card>
+                            <CardHeader className="pb-3">
+                                <div className="flex items-center justify-between gap-2">
+                                    <CardTitle>Today's habits</CardTitle>
+                                    <Link
+                                        href={habits.index().url}
+                                        className="text-label-large text-primary inline-flex items-center gap-1 hover:underline"
+                                    >
+                                        All habits{' '}
+                                        <ArrowRight className="size-4" />
+                                    </Link>
+                                </div>
+                            </CardHeader>
+                            <CardContent className="pt-0">
+                                {todayHabits.length === 0 ? (
+                                    <p className="text-body-medium text-on-surface-variant">
+                                        No active habits yet.
+                                    </p>
+                                ) : (
+                                    <div className="divide-outline-variant divide-y">
+                                        {todayHabits.map((habit) => (
+                                            <div
+                                                key={habit.id}
+                                                className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0"
+                                            >
+                                                <HabitCheckButton
+                                                    habitId={habit.id}
+                                                    checked={
+                                                        habit.checked_today
+                                                    }
+                                                    size="sm"
+                                                />
+                                                <Link
+                                                    href={
+                                                        habits.show(habit.id)
+                                                            .url
+                                                    }
+                                                    className="min-w-0 flex-1 hover:opacity-80"
+                                                >
+                                                    <p className="text-body-medium text-on-surface truncate">
+                                                        {habit.title}
+                                                    </p>
+                                                    <p className="text-body-small text-on-surface-variant">
+                                                        {habit.frequency} ·
+                                                        streak{' '}
+                                                        {habit.current_streak}
+                                                    </p>
+                                                </Link>
+                                            </div>
                                         ))}
                                     </div>
                                 )}

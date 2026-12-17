@@ -3,12 +3,17 @@
 namespace App\Console\Commands;
 
 use App\Enums\GoalStatus;
+use App\Enums\HabitFrequency;
+use App\Enums\HabitStatus;
 use App\Enums\OpportunityStatus;
 use App\Enums\ProjectStatus;
 use App\Enums\TodoStatus;
+use App\Models\Event;
 use App\Models\Goal;
+use App\Models\Habit;
 use App\Models\Opportunity;
 use App\Models\Project;
+use App\Models\Schedule;
 use App\Models\Todo;
 use App\Models\User;
 use App\Notifications\DueReminder;
@@ -87,6 +92,34 @@ class SendDueReminders extends Command
                     ->count();
                 if ($projectsDueSoon > 0) {
                     $lines[] = $projectsDueSoon.' project'.($projectsDueSoon === 1 ? '' : 's').' with target date within 3 days';
+                }
+
+                $eventsToday = Event::where('user_id', $user->id)
+                    ->whereBetween('starts_at', [$startOfToday, $endOfToday])
+                    ->count();
+                if ($eventsToday > 0) {
+                    $lines[] = $eventsToday.' event'.($eventsToday === 1 ? '' : 's').' today';
+                }
+
+                $uncheckedHabits = Habit::where('user_id', $user->id)
+                    ->where('status', HabitStatus::Active)
+                    ->where('frequency', HabitFrequency::Daily)
+                    ->whereDate('start_date', '<=', $startOfToday->toDateString())
+                    ->whereDoesntHave('checkIns', function ($query) use ($startOfToday): void {
+                        $query->where('date', $startOfToday->toDateString());
+                    })
+                    ->count();
+                if ($uncheckedHabits > 0) {
+                    $lines[] = $uncheckedHabits.' habit'.($uncheckedHabits === 1 ? '' : 's').' left to check in';
+                }
+
+                $schedulesToday = Schedule::where('user_id', $user->id)
+                    ->where('starts_at', '<=', $endOfToday)
+                    ->get()
+                    ->filter(fn (Schedule $schedule): bool => $schedule->occurrencesBetween($startOfToday, $endOfToday) !== [])
+                    ->count();
+                if ($schedulesToday > 0) {
+                    $lines[] = $schedulesToday.' schedule'.($schedulesToday === 1 ? '' : 's').' today';
                 }
 
                 if ($lines === []) {

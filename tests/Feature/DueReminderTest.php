@@ -1,11 +1,16 @@
 <?php
 
+use App\Models\Event;
 use App\Models\Goal;
+use App\Models\Habit;
+use App\Models\HabitCheckIn;
 use App\Models\Opportunity;
 use App\Models\Project;
+use App\Models\Schedule;
 use App\Models\Todo;
 use App\Models\User;
 use App\Notifications\DueReminder;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Notification;
 
 function markAllReadUser(): User
@@ -28,6 +33,41 @@ test('scheduled reminder sends a database notification to users with due items',
         return $notification->reminderDate === now()->toDateString()
             && count($notification->lines) === 5
             && $user->id !== null;
+    });
+});
+
+test('scheduled reminder includes todays events and unchecked daily habits', function () {
+    Notification::fake();
+    $user = User::factory()->create();
+    Event::factory()->for($user)->create(['starts_at' => now()->setTime(12, 0)]);
+    Habit::factory()->for($user)->create();
+    $checkedHabit = Habit::factory()->for($user)->create();
+    HabitCheckIn::factory()->for($checkedHabit)->create(['date' => now()->toDateString()]);
+    Habit::factory()->for($user)->weekly()->create();
+
+    $this->artisan('reminders:send-due')->assertSuccessful();
+
+    Notification::assertSentTo($user, DueReminder::class, function (DueReminder $notification): bool {
+        return count($notification->lines) === 2
+            && in_array('1 event today', $notification->lines, true)
+            && in_array('1 habit left to check in', $notification->lines, true);
+    });
+});
+
+test('scheduled reminder includes recurring schedules occurring today', function () {
+    $this->travelTo(Carbon::parse('2026-12-17 10:00:00'));
+    Notification::fake();
+    $user = User::factory()->create();
+    Schedule::factory()->for($user)->create([
+        'recurrence' => 'daily',
+        'starts_at' => Carbon::parse('2026-12-01 09:00:00'),
+        'ends_at' => Carbon::parse('2026-12-01 10:00:00'),
+    ]);
+
+    $this->artisan('reminders:send-due')->assertSuccessful();
+
+    Notification::assertSentTo($user, DueReminder::class, function (DueReminder $notification): bool {
+        return $notification->lines === ['1 schedule today'];
     });
 });
 

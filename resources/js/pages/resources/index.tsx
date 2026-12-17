@@ -93,6 +93,12 @@ export default function ResourcesIndex({
             emptyDescription="Save your first resource to build your knowledge base."
             emptyActionLabel="Add Resource"
             emptyActionOnClick={() => setIsResourceDrawerOpen(true)}
+            drawers={
+                <ResourceDrawer
+                    open={isResourceDrawerOpen}
+                    onClose={() => setIsResourceDrawerOpen(false)}
+                />
+            }
             isEmpty={resourcesData.data.length === 0}
             paginationLinks={resourcesData.links}
             filterBar={
@@ -196,10 +202,6 @@ export default function ResourcesIndex({
                     </div>
                 ))}
             </CrudList>
-            <ResourceDrawer
-                open={isResourceDrawerOpen}
-                onClose={() => setIsResourceDrawerOpen(false)}
-            />
         </CrudIndexLayout>
     );
 }

@@ -1,8 +1,12 @@
 <?php
 
+use App\Models\Event;
 use App\Models\Goal;
+use App\Models\Habit;
+use App\Models\HabitCheckIn;
 use App\Models\Opportunity;
 use App\Models\Project;
+use App\Models\Schedule;
 use App\Models\Todo;
 use App\Models\User;
 use App\Notifications\DueReminder;
@@ -67,6 +71,39 @@ test('dashboard shows goal progress, opportunity pipeline and recently updated i
             ->where('opportunityPipeline.2.count', 1)
             ->where('opportunityPipeline.3.count', 1)
             ->has('recentItems'));
+});
+
+test('dashboard shows todays habits and upcoming agenda for the current user', function () {
+    $user = User::factory()->create();
+    $otherUser = User::factory()->create();
+    $habit = Habit::factory()->for($user)->create(['title' => 'Stretch']);
+    HabitCheckIn::factory()->for($habit)->create(['date' => now()->toDateString()]);
+    Habit::factory()->for($user)->paused()->create(['title' => 'Paused habit']);
+    Habit::factory()->for($otherUser)->create(['title' => 'Foreign habit']);
+    Schedule::factory()->for($user)->create([
+        'title' => 'Focus block',
+        'starts_at' => now()->addDay()->setTime(9, 0),
+        'ends_at' => now()->addDay()->setTime(10, 0),
+    ]);
+    Event::factory()->for($user)->create([
+        'title' => 'Team sync',
+        'starts_at' => now()->addDay()->setTime(18, 0),
+        'ends_at' => now()->addDay()->setTime(19, 0),
+    ]);
+    Event::factory()->for($otherUser)->create(['title' => 'Foreign event']);
+    $this->actingAs($user);
+
+    $this->get(route('dashboard'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('dashboard')
+            ->has('todayHabits', 1)
+            ->where('todayHabits.0.title', 'Stretch')
+            ->where('todayHabits.0.checked_today', true)
+            ->has('upcomingAgenda', 2)
+            ->where('upcomingAgenda.0.title', 'Focus block')
+            ->where('upcomingAgenda.0.type', 'schedule')
+            ->where('upcomingAgenda.1.title', 'Team sync')
+            ->where('upcomingAgenda.1.type', 'event'));
 });
 
 test('dashboard shares unread reminder notifications', function () {

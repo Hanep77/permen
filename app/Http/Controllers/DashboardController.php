@@ -3,14 +3,21 @@
 namespace App\Http\Controllers;
 
 use App\Enums\GoalStatus;
+use App\Enums\HabitStatus;
 use App\Enums\OpportunityStatus;
 use App\Enums\ProjectStatus;
+use App\Enums\ScheduleRecurrence;
 use App\Enums\TodoStatus;
+use App\Models\Event;
 use App\Models\Goal;
+use App\Models\Habit;
+use App\Models\JournalEntry;
 use App\Models\Note;
 use App\Models\Opportunity;
 use App\Models\Project;
+use App\Models\Schedule;
 use App\Models\Todo;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -146,6 +153,67 @@ class DashboardController extends Controller
             ->limit(5)
             ->get(['id', 'title', 'status', 'priority', 'due_date']);
 
+        $todayHabits = Habit::query()
+            ->where('user_id', $userId)
+            ->where('status', HabitStatus::Active)
+            ->whereDate('start_date', '<=', $startOfToday->toDateString())
+            ->with('checkIns')
+            ->orderBy('title')
+            ->limit(6)
+            ->get()
+            ->map(fn (Habit $habit): array => [
+                'id' => $habit->id,
+                'title' => $habit->title,
+                'frequency' => $habit->frequency->value,
+                'checked_today' => $habit->isCheckedInOn($startOfToday->toDateString()),
+                'current_streak' => $habit->currentStreak(),
+            ])
+            ->values();
+
+        $upcomingAgenda = collect()
+            ->merge(
+                Event::query()
+                    ->where('user_id', $userId)
+                    ->whereBetween('starts_at', [$startOfToday, $endOfWeek])
+                    ->orderBy('starts_at')
+                    ->limit(8)
+                    ->get()
+                    ->map(fn (Event $event): array => [
+                        'type' => 'event',
+                        'id' => $event->id,
+                        'title' => $event->title,
+                        'starts_at' => $event->starts_at->toIso8601String(),
+                        'all_day' => $event->all_day,
+                        'location' => $event->location,
+                        'meta' => null,
+                    ])
+            )
+            ->merge(
+                Schedule::query()
+                    ->where('user_id', $userId)
+                    ->where('starts_at', '<=', $endOfWeek)
+                    ->orderBy('starts_at')
+                    ->get()
+                    ->flatMap(function (Schedule $schedule) use ($startOfToday, $endOfWeek): array {
+                        return collect($schedule->occurrencesBetween($startOfToday, $endOfWeek))
+                            ->map(fn (CarbonInterface $occurrence): array => [
+                                'type' => 'schedule',
+                                'id' => $schedule->id,
+                                'title' => $schedule->title,
+                                'starts_at' => $occurrence->toIso8601String(),
+                                'all_day' => $schedule->all_day,
+                                'location' => $schedule->location,
+                                'meta' => $schedule->recurrence !== ScheduleRecurrence::None
+                                    ? $schedule->recurrence->label()
+                                    : null,
+                            ])
+                            ->all();
+                    })
+            )
+            ->sortBy('starts_at')
+            ->take(8)
+            ->values();
+
         $recentItems = collect()
             ->merge(
                 Goal::where('user_id', $userId)->latest('updated_at')->limit(5)->get(['id', 'title', 'updated_at'])
@@ -183,6 +251,42 @@ class DashboardController extends Controller
                         'updated_at' => $note->updated_at?->toIso8601String(),
                     ])
             )
+            ->merge(
+                JournalEntry::where('user_id', $userId)->latest('updated_at')->limit(5)->get(['id', 'title', 'updated_at'])
+                    ->map(fn (JournalEntry $entry): array => [
+                        'type' => 'journal',
+                        'id' => $entry->id,
+                        'title' => $entry->title,
+                        'updated_at' => $entry->updated_at?->toIso8601String(),
+                    ])
+            )
+            ->merge(
+                Schedule::where('user_id', $userId)->latest('updated_at')->limit(5)->get(['id', 'title', 'updated_at'])
+                    ->map(fn (Schedule $schedule): array => [
+                        'type' => 'schedule',
+                        'id' => $schedule->id,
+                        'title' => $schedule->title,
+                        'updated_at' => $schedule->updated_at?->toIso8601String(),
+                    ])
+            )
+            ->merge(
+                Event::where('user_id', $userId)->latest('updated_at')->limit(5)->get(['id', 'title', 'updated_at'])
+                    ->map(fn (Event $event): array => [
+                        'type' => 'event',
+                        'id' => $event->id,
+                        'title' => $event->title,
+                        'updated_at' => $event->updated_at?->toIso8601String(),
+                    ])
+            )
+            ->merge(
+                Habit::where('user_id', $userId)->latest('updated_at')->limit(5)->get(['id', 'title', 'updated_at'])
+                    ->map(fn (Habit $habit): array => [
+                        'type' => 'habit',
+                        'id' => $habit->id,
+                        'title' => $habit->title,
+                        'updated_at' => $habit->updated_at?->toIso8601String(),
+                    ])
+            )
             ->sortByDesc('updated_at')
             ->take(8)
             ->values();
@@ -195,6 +299,8 @@ class DashboardController extends Controller
             'activeGoals' => $activeGoals,
             'opportunityPipeline' => $opportunityPipeline,
             'dueOpportunities' => $dueOpportunities,
+            'todayHabits' => $todayHabits,
+            'upcomingAgenda' => $upcomingAgenda,
             'recentItems' => $recentItems,
         ]);
     }

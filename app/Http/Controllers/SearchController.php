@@ -2,12 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Event;
 use App\Models\Goal;
+use App\Models\Habit;
+use App\Models\JournalEntry;
 use App\Models\LearningItem;
 use App\Models\Note;
 use App\Models\Opportunity;
 use App\Models\Project;
 use App\Models\Resource;
+use App\Models\Schedule;
 use App\Models\Todo;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -129,6 +133,66 @@ class SearchController extends Controller
                         fn (Opportunity $opportunity): array => [
                             'excerpt' => $this->snippet($opportunity->description),
                             'meta' => $opportunity->status->label(),
+                        ]
+                    ),
+                ],
+                [
+                    'key' => 'schedules',
+                    'label' => 'Schedules',
+                    'items' => $this->mapResults(
+                        Schedule::where('user_id', $userId)
+                            ->where(fn (Builder $q) => $q->where('title', 'like', $term)->orWhere('description', 'like', $term)->orWhere('location', 'like', $term))
+                            ->latest()
+                            ->limit(5)
+                            ->get(),
+                        fn (Schedule $schedule): array => [
+                            'excerpt' => $this->snippet($schedule->description),
+                            'meta' => $schedule->recurrence->label(),
+                        ]
+                    ),
+                ],
+                [
+                    'key' => 'events',
+                    'label' => 'Events',
+                    'items' => $this->mapResults(
+                        Event::where('user_id', $userId)
+                            ->where(fn (Builder $q) => $q->where('title', 'like', $term)->orWhere('description', 'like', $term)->orWhere('location', 'like', $term)->orWhere('url', 'like', $term))
+                            ->latest()
+                            ->limit(5)
+                            ->get(),
+                        fn (Event $event): array => [
+                            'excerpt' => $this->snippet($event->description),
+                            'meta' => $event->starts_at->toDateString(),
+                        ]
+                    ),
+                ],
+                [
+                    'key' => 'journal_entries',
+                    'label' => 'Journal',
+                    'items' => $this->mapResults(
+                        JournalEntry::where('user_id', $userId)
+                            ->where(fn (Builder $q) => $q->where('title', 'like', $term)->orWhere('content', 'like', $term))
+                            ->latest()
+                            ->limit(5)
+                            ->get(),
+                        fn (JournalEntry $entry): array => [
+                            'excerpt' => $this->snippet($entry->content),
+                            'meta' => $entry->mood?->label(),
+                        ]
+                    ),
+                ],
+                [
+                    'key' => 'habits',
+                    'label' => 'Habits',
+                    'items' => $this->mapResults(
+                        Habit::where('user_id', $userId)
+                            ->where(fn (Builder $q) => $q->where('title', 'like', $term)->orWhere('description', 'like', $term))
+                            ->latest()
+                            ->limit(5)
+                            ->get(),
+                        fn (Habit $habit): array => [
+                            'excerpt' => $this->snippet($habit->description),
+                            'meta' => $habit->status->label(),
                         ]
                     ),
                 ],

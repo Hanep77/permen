@@ -87,6 +87,12 @@ export default function ProjectsIndex({
             emptyDescription="Create your first project to start organizing your work."
             emptyActionLabel="Create Project"
             emptyActionOnClick={() => setIsProjectDrawerOpen(true)}
+            drawers={
+                <ProjectDrawer
+                    open={isProjectDrawerOpen}
+                    onClose={() => setIsProjectDrawerOpen(false)}
+                />
+            }
             isEmpty={projectsData.data.length === 0}
             paginationLinks={projectsData.links}
             filterBar={
@@ -146,10 +152,6 @@ export default function ProjectsIndex({
                     </CrudListItem>
                 ))}
             </CrudList>
-            <ProjectDrawer
-                open={isProjectDrawerOpen}
-                onClose={() => setIsProjectDrawerOpen(false)}
-            />
         </CrudIndexLayout>
     );
 }

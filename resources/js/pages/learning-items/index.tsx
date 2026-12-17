@@ -104,6 +104,12 @@ export default function LearningItemsIndex({
             emptyDescription="Start tracking what you're learning."
             emptyActionLabel="Add Learning Item"
             emptyActionOnClick={() => setIsLearningItemDrawerOpen(true)}
+            drawers={
+                <LearningItemDrawer
+                    open={isLearningItemDrawerOpen}
+                    onClose={() => setIsLearningItemDrawerOpen(false)}
+                />
+            }
             isEmpty={learningItemsData.data.length === 0}
             paginationLinks={learningItemsData.links}
             filterBar={
@@ -178,10 +184,6 @@ export default function LearningItemsIndex({
                     </CrudListItem>
                 ))}
             </CrudList>
-            <LearningItemDrawer
-                open={isLearningItemDrawerOpen}
-                onClose={() => setIsLearningItemDrawerOpen(false)}
-            />
         </CrudIndexLayout>
     );
 }

@@ -1,11 +1,15 @@
 <?php
 
+use App\Models\Event;
 use App\Models\Goal;
+use App\Models\Habit;
+use App\Models\JournalEntry;
 use App\Models\LearningItem;
 use App\Models\Note;
 use App\Models\Opportunity;
 use App\Models\Project;
 use App\Models\Resource;
+use App\Models\Schedule;
 use App\Models\Todo;
 use App\Models\User;
 
@@ -17,6 +21,10 @@ dataset('soft deletable records', [
     'notes' => ['notes', Note::class],
     'resources' => ['resources', Resource::class],
     'learning items' => ['learning-items', LearningItem::class],
+    'schedules' => ['schedules', Schedule::class],
+    'events' => ['events', Event::class],
+    'journal' => ['journal', JournalEntry::class],
+    'habits' => ['habits', Habit::class],
 ]);
 
 test('deleting a record soft deletes it and exposes an undo action', function (string $routePrefix, string $modelClass) {

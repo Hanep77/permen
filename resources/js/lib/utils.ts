@@ -30,3 +30,97 @@ export function dateInputValueFromNow(days = 0): string {
 
     return `${date.getFullYear()}-${month}-${day}`;
 }
+
+function parseDateOnly(value: string): Date {
+    const [year, month, day] = value.slice(0, 10).split('-').map(Number);
+
+    return new Date(year, (month ?? 1) - 1, day ?? 1);
+}
+
+function padNumber(value: number): string {
+    return String(value).padStart(2, '0');
+}
+
+export function formatDateOnlyValue(
+    value: string | null | undefined,
+    options: Intl.DateTimeFormatOptions = {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+    },
+): string {
+    if (!value) {
+        return '';
+    }
+
+    return parseDateOnly(value).toLocaleDateString(undefined, options);
+}
+
+export function toDateTimeInputValue(value: string | null | undefined): string {
+    if (!value) {
+        return '';
+    }
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+        return value.slice(0, 16);
+    }
+
+    return `${date.getFullYear()}-${padNumber(date.getMonth() + 1)}-${padNumber(date.getDate())}T${padNumber(date.getHours())}:${padNumber(date.getMinutes())}`;
+}
+
+export function localDateTimeInputToIso(value: string): string {
+    if (value === '') {
+        return '';
+    }
+
+    const date = new Date(value);
+
+    return Number.isNaN(date.getTime()) ? value : date.toISOString();
+}
+
+export function dateTimeInputValueFromNow(
+    days = 0,
+    hour = 9,
+    minute = 0,
+): string {
+    const date = new Date();
+    date.setDate(date.getDate() + days);
+    date.setHours(hour, minute, 0, 0);
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    const hours = String(date.getHours()).padStart(2, '0');
+    const minutes = String(date.getMinutes()).padStart(2, '0');
+
+    return `${date.getFullYear()}-${month}-${day}T${hours}:${minutes}`;
+}
+
+export function formatDateTimeValue(
+    value: string | null | undefined,
+    allDay = false,
+): string {
+    if (!value) {
+        return '';
+    }
+
+    if (allDay) {
+        return formatDateOnlyValue(value, {
+            weekday: 'short',
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric',
+        });
+    }
+
+    const date = new Date(value);
+
+    return date.toLocaleString(undefined, {
+        weekday: 'short',
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+    });
+}

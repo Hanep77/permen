@@ -1,11 +1,15 @@
 <?php
 
+use App\Models\Event;
 use App\Models\Goal;
+use App\Models\Habit;
+use App\Models\JournalEntry;
 use App\Models\LearningItem;
 use App\Models\Note;
 use App\Models\Opportunity;
 use App\Models\Project;
 use App\Models\Resource;
+use App\Models\Schedule;
 use App\Models\Todo;
 use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -20,6 +24,10 @@ test('global search returns matching records across all modules for the current 
     Note::factory()->for($user)->create(['title' => 'Laravel tips', 'content' => 'Notes about Laravel']);
     Resource::factory()->for($user)->create(['title' => 'Laravel reference']);
     Opportunity::factory()->for($user)->create(['title' => 'Laravel consulting']);
+    Schedule::factory()->for($user)->create(['title' => 'Laravel study block']);
+    Event::factory()->for($user)->create(['title' => 'Laravel meetup']);
+    JournalEntry::factory()->for($user)->create(['title' => 'Laravel reflections']);
+    Habit::factory()->for($user)->create(['title' => 'Laravel daily practice']);
     Goal::factory()->for($otherUser)->create(['title' => 'Laravel secret']);
     $this->actingAs($user);
 
@@ -27,7 +35,7 @@ test('global search returns matching records across all modules for the current 
         ->assertInertia(fn (Assert $page) => $page
             ->component('search/index')
             ->where('query', 'Laravel')
-            ->has('groups', 7)
+            ->has('groups', 11)
             ->where('groups.0.items.0.title', 'Laravel mastery')
             ->where('groups.1.items.0.title', 'Laravel app')
             ->where('groups.2.items.0.title', 'Read Laravel docs')
@@ -35,7 +43,23 @@ test('global search returns matching records across all modules for the current 
             ->where('groups.4.items.0.title', 'Laravel tips')
             ->where('groups.5.items.0.title', 'Laravel reference')
             ->where('groups.6.items.0.title', 'Laravel consulting')
+            ->where('groups.7.items.0.title', 'Laravel study block')
+            ->where('groups.8.items.0.title', 'Laravel meetup')
+            ->where('groups.9.items.0.title', 'Laravel reflections')
+            ->where('groups.10.items.0.title', 'Laravel daily practice')
             ->has('groups.6.items', 1));
+});
+
+test('global search matches journal content and schedule locations', function () {
+    $user = User::factory()->create();
+    JournalEntry::factory()->for($user)->create(['title' => 'Weekly review', 'content' => 'Discussed quarterly budget planning']);
+    Schedule::factory()->for($user)->create(['title' => 'Deep work', 'location' => 'Budget room']);
+    $this->actingAs($user);
+
+    $this->get(route('search.index', ['q' => 'budget']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('groups.7.items.0.title', 'Deep work')
+            ->where('groups.9.items.0.title', 'Weekly review'));
 });
 
 test('global search matches note content', function () {

@@ -37,6 +37,10 @@ import todos from '@/routes/todos';
 import notes from '@/routes/notes';
 import resources from '@/routes/resources';
 import learningItems from '@/routes/learning-items';
+import schedules from '@/routes/schedules';
+import events from '@/routes/events';
+import habits from '@/routes/habits';
+import journal from '@/routes/journal';
 import search from '@/routes/search';
 import notificationsRoute from '@/routes/notifications';
 import type { AppLayoutProps, Navigation } from '@/types';
@@ -96,15 +100,15 @@ const navigation: Navigation = [
         items: [
             { title: 'Todos', href: todos.index(), icon: CircleCheck },
             { title: 'Projects', href: projects.index(), icon: SquareTerminal },
-            { title: 'Schedules', href: '#', icon: Calendar },
-            { title: 'Events', href: '#', icon: Flag },
+            { title: 'Schedules', href: schedules.index(), icon: Calendar },
+            { title: 'Events', href: events.index(), icon: Flag },
         ],
     },
     {
         section_title: 'Development',
         items: [
             { title: 'Goals', href: goals.index(), icon: Target },
-            { title: 'Habits', href: '#', icon: Repeat2 },
+            { title: 'Habits', href: habits.index(), icon: Repeat2 },
             {
                 title: 'Learning Items',
                 href: learningItems.index(),
@@ -130,7 +134,11 @@ const navigation: Navigation = [
         items: [
             { title: 'Notes', href: notes.index(), icon: NotepadText },
             { title: 'Resources', href: resources.index(), icon: Folder },
-            { title: 'Journal', href: '#', icon: NotepadTextDashed },
+            {
+                title: 'Journal',
+                href: journal.index(),
+                icon: NotepadTextDashed,
+            },
         ],
     },
     {

@@ -10,6 +10,10 @@ import learningItems from '@/routes/learning-items';
 import notes from '@/routes/notes';
 import resources from '@/routes/resources';
 import opportunities from '@/routes/opportunities';
+import schedules from '@/routes/schedules';
+import events from '@/routes/events';
+import habits from '@/routes/habits';
+import journal from '@/routes/journal';
 import search from '@/routes/search';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -44,6 +48,10 @@ const showUrl: Record<string, (id: number) => string> = {
     notes: (id) => notes.show(id).url,
     resources: (id) => resources.show(id).url,
     opportunities: (id) => opportunities.show(id).url,
+    schedules: (id) => schedules.show(id).url,
+    events: (id) => events.show(id).url,
+    journal_entries: (id) => journal.show(id).url,
+    habits: (id) => habits.show(id).url,
 };
 
 export default function SearchIndex({ query, groups }: Props) {
@@ -88,7 +96,8 @@ export default function SearchIndex({ query, groups }: Props) {
                     </h1>
                     <p className="text-body-medium text-on-surface-variant mt-1">
                         Find goals, projects, todos, learning items, notes,
-                        resources and opportunities.
+                        resources, opportunities, schedules, events, journal
+                        entries and habits.
                     </p>
                 </div>
 

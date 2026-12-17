@@ -97,6 +97,12 @@ export default function OpportunitiesIndex({
             emptyDescription="Create your first opportunity to start tracking potential wins."
             emptyActionLabel="Create Opportunity"
             emptyActionOnClick={() => setIsOpportunityDrawerOpen(true)}
+            drawers={
+                <OpportunityDrawer
+                    open={isOpportunityDrawerOpen}
+                    onClose={() => setIsOpportunityDrawerOpen(false)}
+                />
+            }
             isEmpty={opportunitiesData.data.length === 0}
             paginationLinks={opportunitiesData.links}
             filterBar={
@@ -178,10 +184,6 @@ export default function OpportunitiesIndex({
                     </CrudListItem>
                 ))}
             </CrudList>
-            <OpportunityDrawer
-                open={isOpportunityDrawerOpen}
-                onClose={() => setIsOpportunityDrawerOpen(false)}
-            />
         </CrudIndexLayout>
     );
 }

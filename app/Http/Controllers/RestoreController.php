@@ -2,12 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Event;
 use App\Models\Goal;
+use App\Models\Habit;
+use App\Models\JournalEntry;
 use App\Models\LearningItem;
 use App\Models\Note;
 use App\Models\Opportunity;
 use App\Models\Project;
 use App\Models\Resource;
+use App\Models\Schedule;
 use App\Models\Todo;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -28,6 +32,10 @@ class RestoreController extends Controller
         'notes' => ['class' => Note::class, 'label' => 'Note'],
         'resources' => ['class' => Resource::class, 'label' => 'Resource'],
         'learning-items' => ['class' => LearningItem::class, 'label' => 'Learning item'],
+        'schedules' => ['class' => Schedule::class, 'label' => 'Schedule'],
+        'events' => ['class' => Event::class, 'label' => 'Event'],
+        'journal' => ['class' => JournalEntry::class, 'label' => 'Journal entry'],
+        'habits' => ['class' => Habit::class, 'label' => 'Habit'],
     ];
 
     public function __invoke(Request $request, string $resource, int $id): RedirectResponse

@@ -20,6 +20,7 @@ interface CrudIndexLayoutProps {
     isEmpty: boolean;
     filterBar: React.ReactNode;
     paginationLinks: PaginationLink[];
+    drawers?: React.ReactNode;
     children: React.ReactNode;
 }
 
@@ -36,6 +37,7 @@ export function CrudIndexLayout({
     isEmpty,
     filterBar,
     paginationLinks,
+    drawers,
     children,
 }: CrudIndexLayoutProps) {
     return (
@@ -68,6 +70,7 @@ export function CrudIndexLayout({
                         <CrudPagination links={paginationLinks} />
                     </CardContent>
                 </Card>
+                {drawers}
             </div>
         </>
     );
