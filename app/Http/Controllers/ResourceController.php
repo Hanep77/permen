@@ -160,7 +160,8 @@ class ResourceController extends Controller
 
         $resource->delete();
 
-        return redirect()->route('resources.index')
-            ->with('success', 'Resource deleted successfully.');
+        $this->flashUndo('Resource deleted.', 'resources', $resource->id);
+
+        return redirect()->route('resources.index');
     }
 }

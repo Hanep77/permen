@@ -140,8 +140,9 @@ class LearningItemController extends Controller
 
         $learningItem->delete();
 
-        return redirect()->route('learning-items.index')
-            ->with('success', 'Learning item deleted successfully.');
+        $this->flashUndo('Learning item deleted.', 'learning-items', $learningItem->id);
+
+        return redirect()->route('learning-items.index');
     }
 
     private function learningItemWithCounts(LearningItem $learningItem): LearningItem

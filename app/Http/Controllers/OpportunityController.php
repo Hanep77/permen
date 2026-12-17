@@ -171,7 +171,8 @@ class OpportunityController extends Controller
 
         $opportunity->delete();
 
-        return redirect()->route('opportunities.index')
-            ->with('success', 'Opportunity deleted successfully.');
+        $this->flashUndo('Opportunity deleted.', 'opportunities', $opportunity->id);
+
+        return redirect()->route('opportunities.index');
     }
 }

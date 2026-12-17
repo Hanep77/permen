@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 
 /**
@@ -39,7 +40,7 @@ use Illuminate\Support\Carbon;
 #[Fillable(['user_id', 'goal_id', 'project_id', 'title', 'description', 'status', 'source', 'priority', 'estimated_value', 'next_action', 'due_date'])]
 class Opportunity extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected function casts(): array
     {

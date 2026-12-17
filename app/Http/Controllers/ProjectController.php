@@ -138,8 +138,9 @@ class ProjectController extends Controller
 
         $project->delete();
 
-        return redirect()->route('projects.index')
-            ->with('success', 'Project deleted successfully.');
+        $this->flashUndo('Project deleted.', 'projects', $project->id);
+
+        return redirect()->route('projects.index');
     }
 
     private function projectWithCounts(Project $project): Project

@@ -8,9 +8,17 @@ export type AppLayoutProps = {
 
 export type AppVariant = 'header' | 'sidebar';
 
+export type FlashToastAction = {
+    label: string;
+    url: string;
+    method?: 'get' | 'post';
+};
+
 export type FlashToast = {
+    id?: string;
     type: 'success' | 'info' | 'warning' | 'error';
     message: string;
+    action?: FlashToastAction;
 };
 
 export type AuthLayoutProps = {

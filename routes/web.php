@@ -10,6 +10,7 @@ use App\Http\Controllers\OptionsController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\QuickAddTodoController;
 use App\Http\Controllers\ResourceController;
+use App\Http\Controllers\RestoreController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\TodoController;
 use Illuminate\Support\Facades\Route;
@@ -21,6 +22,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('search', SearchController::class)->name('search.index');
     Route::get('options', OptionsController::class)->name('options');
     Route::post('notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.read-all');
+    Route::post('restore/{resource}/{id}', RestoreController::class)->whereNumber('id')->name('restore');
 
     Route::resource('goals', GoalController::class);
     Route::get('goals/{goal}/projects', [GoalController::class, 'projects'])->name('goals.projects');
@@ -41,6 +43,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('todos/options', [TodoController::class, 'options'])->name('todos.options');
     Route::post('todos/quick', QuickAddTodoController::class)->name('todos.quick');
     Route::post('todos/bulk', [TodoController::class, 'bulkUpdate'])->name('todos.bulk');
+    Route::post('todos/bulk-undo/{token}', [TodoController::class, 'bulkUndo'])->name('todos.bulk-undo');
     Route::resource('todos', TodoController::class);
 
     Route::post('notes/quick', [NoteController::class, 'quickCreate'])->name('notes.quick');

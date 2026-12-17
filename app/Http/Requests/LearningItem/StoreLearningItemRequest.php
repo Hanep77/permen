@@ -16,7 +16,7 @@ class StoreLearningItemRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'goal_id' => ['nullable', Rule::exists('goals', 'id')->where('user_id', $this->user()->id)],
+            'goal_id' => ['nullable', Rule::exists('goals', 'id')->where('user_id', $this->user()->id)->whereNull('deleted_at')],
             'context' => ['nullable', Rule::in(['independent', 'goal'])],
             'title' => ['required', 'string', 'max:100'],
             'description' => ['required', 'string'],

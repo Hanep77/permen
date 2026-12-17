@@ -13,6 +13,8 @@ use App\Models\Project;
 use App\Models\Todo;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -181,6 +183,16 @@ class TodoController extends Controller
         $validated = $request->validated();
         $status = TodoStatus::from($validated['status']);
 
+        $todos = Todo::where('user_id', $request->user()->id)
+            ->whereIn('id', $validated['ids'])
+            ->get();
+
+        $snapshot = $todos->map(fn (Todo $todo): array => [
+            'id' => $todo->id,
+            'status' => $todo->status->value,
+            'completed_at' => $todo->completed_at?->toIso8601String(),
+        ])->all();
+
         Todo::where('user_id', $request->user()->id)
             ->whereIn('id', $validated['ids'])
             ->update([
@@ -189,7 +201,56 @@ class TodoController extends Controller
                 'updated_at' => now(),
             ]);
 
-        return back()->with('success', 'Todos updated successfully.');
+        if ($snapshot !== []) {
+            $token = Str::uuid()->toString();
+            session()->put("todo_bulk_undo.{$token}", $snapshot);
+
+            Inertia::flash('toast', [
+                'id' => (string) Str::uuid(),
+                'type' => 'success',
+                'message' => 'Todos updated successfully.',
+                'action' => [
+                    'label' => 'Undo',
+                    'url' => route('todos.bulk-undo', $token, false),
+                ],
+            ]);
+        }
+
+        return back();
+    }
+
+    public function bulkUndo(Request $request, string $token): RedirectResponse
+    {
+        $snapshot = session()->pull("todo_bulk_undo.{$token}");
+
+        abort_unless(is_array($snapshot), 404);
+
+        foreach ($snapshot as $entry) {
+            $status = TodoStatus::tryFrom($entry['status'] ?? '');
+
+            if ($status === null) {
+                continue;
+            }
+
+            $todo = Todo::where('user_id', $request->user()->id)->find($entry['id'] ?? null);
+
+            if ($todo === null) {
+                continue;
+            }
+
+            $todo->update([
+                'status' => $status,
+                'completed_at' => $entry['completed_at'] ?? null,
+            ]);
+        }
+
+        Inertia::flash('toast', [
+            'id' => (string) Str::uuid(),
+            'type' => 'success',
+            'message' => 'Todos restored.',
+        ]);
+
+        return back();
     }
 
     public function destroy(Todo $todo): RedirectResponse
@@ -198,8 +259,9 @@ class TodoController extends Controller
 
         $todo->delete();
 
-        return redirect()->route('todos.index')
-            ->with('success', 'Todo deleted successfully.');
+        $this->flashUndo('Todo deleted.', 'todos', $todo->id);
+
+        return redirect()->route('todos.index');
     }
 
     /**

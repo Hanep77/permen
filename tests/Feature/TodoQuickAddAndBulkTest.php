@@ -41,7 +41,7 @@ test('bulk update completes selected todos owned by the current user', function 
     ]);
 
     $response->assertRedirect(route('todos.index'));
-    $response->assertSessionHas('success', 'Todos updated successfully.');
+    $response->assertSessionHas('inertia.flash_data.toast.message', 'Todos updated successfully.');
     foreach ($selected as $todo) {
         expect($todo->fresh()->status)->toBe(TodoStatus::Completed);
         expect($todo->fresh()->completed_at)->not->toBeNull();

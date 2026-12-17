@@ -154,8 +154,9 @@ class GoalController extends Controller
 
         $goal->delete();
 
-        return redirect()->route('goals.index')
-            ->with('success', 'Goal deleted successfully.');
+        $this->flashUndo('Goal deleted.', 'goals', $goal->id);
+
+        return redirect()->route('goals.index');
     }
 
     private function goalWithCounts(Goal $goal): Goal

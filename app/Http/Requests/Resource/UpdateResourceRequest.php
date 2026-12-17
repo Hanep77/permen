@@ -16,9 +16,9 @@ class UpdateResourceRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'project_id' => ['nullable', Rule::exists('projects', 'id')->where('user_id', $this->user()->id)],
-            'goal_id' => ['nullable', Rule::exists('goals', 'id')->where('user_id', $this->user()->id)],
-            'learning_item_id' => ['nullable', Rule::exists('learning_items', 'id')->where('user_id', $this->user()->id)],
+            'project_id' => ['nullable', Rule::exists('projects', 'id')->where('user_id', $this->user()->id)->whereNull('deleted_at')],
+            'goal_id' => ['nullable', Rule::exists('goals', 'id')->where('user_id', $this->user()->id)->whereNull('deleted_at')],
+            'learning_item_id' => ['nullable', Rule::exists('learning_items', 'id')->where('user_id', $this->user()->id)->whereNull('deleted_at')],
             'title' => ['sometimes', 'required', 'string', 'max:100'],
             'description' => ['sometimes', 'required', 'string'],
             'url' => ['sometimes', 'required', 'url'],

@@ -177,7 +177,8 @@ class NoteController extends Controller
 
         $note->delete();
 
-        return redirect()->route('notes.index')
-            ->with('success', 'Note deleted successfully.');
+        $this->flashUndo('Note deleted.', 'notes', $note->id);
+
+        return redirect()->route('notes.index');
     }
 }

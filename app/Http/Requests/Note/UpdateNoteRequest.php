@@ -15,8 +15,8 @@ class UpdateNoteRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'project_id' => ['nullable', Rule::exists('projects', 'id')->where('user_id', $this->user()->id)],
-            'goal_id' => ['nullable', Rule::exists('goals', 'id')->where('user_id', $this->user()->id)],
+            'project_id' => ['nullable', Rule::exists('projects', 'id')->where('user_id', $this->user()->id)->whereNull('deleted_at')],
+            'goal_id' => ['nullable', Rule::exists('goals', 'id')->where('user_id', $this->user()->id)->whereNull('deleted_at')],
             'title' => ['sometimes', 'nullable', 'string', 'max:100'],
             'content' => ['sometimes', 'nullable', 'string'],
         ];

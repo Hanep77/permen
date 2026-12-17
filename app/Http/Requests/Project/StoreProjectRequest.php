@@ -16,7 +16,7 @@ class StoreProjectRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'goal_id' => ['nullable', 'exists:goals,id'],
+            'goal_id' => ['nullable', Rule::exists('goals', 'id')->where('user_id', $this->user()->id)->whereNull('deleted_at')],
             'title' => ['required', 'string', 'max:100'],
             'description' => ['required', 'string'],
             'status' => ['required', Rule::in(ProjectStatus::values())],

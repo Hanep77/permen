@@ -18,7 +18,7 @@ class UpdateOpportunityRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'goal_id' => ['nullable', Rule::exists('goals', 'id')->where('user_id', $this->user()->id)],
+            'goal_id' => ['nullable', Rule::exists('goals', 'id')->where('user_id', $this->user()->id)->whereNull('deleted_at')],
             'title' => ['sometimes', 'required', 'string', 'max:100'],
             'description' => ['sometimes', 'required', 'string'],
             'status' => ['sometimes', 'required', Rule::in(OpportunityStatus::values())],
