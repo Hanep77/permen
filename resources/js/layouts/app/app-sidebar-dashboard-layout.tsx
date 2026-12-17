@@ -15,6 +15,7 @@ import {
     CircleCheck,
     SquareTerminal,
     Calendar,
+    CalendarDays,
     Flag,
     Target,
     Repeat2,
@@ -30,6 +31,7 @@ import {
 import AppLogo from '@/components/app-logo';
 import { dashboard, logout } from '@/routes';
 import { edit as editProfile } from '@/routes/profile';
+import calendar from '@/routes/calendar';
 import goals from '@/routes/goals';
 import projects from '@/routes/projects';
 import opportunities from '@/routes/opportunities';
@@ -92,6 +94,7 @@ const navigation: Navigation = [
         section_title: 'overview',
         items: [
             { title: 'Dashboard', href: dashboard(), icon: LayoutDashboard },
+            { title: 'Calendar', href: calendar.index(), icon: CalendarDays },
             { title: 'Inbox', href: '#', icon: Mail },
         ],
     },
