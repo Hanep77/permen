@@ -169,9 +169,15 @@ class OpportunityController extends Controller
     {
         $this->authorize('delete', $opportunity);
 
+        $goalId = $opportunity->goal_id;
+
         $opportunity->delete();
 
         $this->flashUndo('Opportunity deleted.', 'opportunities', $opportunity->id);
+
+        if ($goalId !== null && Goal::whereKey($goalId)->exists()) {
+            return redirect()->route('goals.opportunities', $goalId);
+        }
 
         return redirect()->route('opportunities.index');
     }

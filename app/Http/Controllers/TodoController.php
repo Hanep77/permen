@@ -257,9 +257,20 @@ class TodoController extends Controller
     {
         $this->authorize('delete', $todo);
 
+        $parentTarget = match (true) {
+            $todo->project_id !== null && Project::whereKey($todo->project_id)->exists() => ['projects.todos', $todo->project_id],
+            $todo->goal_id !== null && Goal::whereKey($todo->goal_id)->exists() => ['goals.todos', $todo->goal_id],
+            $todo->learning_item_id !== null && LearningItem::whereKey($todo->learning_item_id)->exists() => ['learning-items.todos', $todo->learning_item_id],
+            default => null,
+        };
+
         $todo->delete();
 
         $this->flashUndo('Todo deleted.', 'todos', $todo->id);
+
+        if ($parentTarget !== null) {
+            return redirect()->route(...$parentTarget);
+        }
 
         return redirect()->route('todos.index');
     }

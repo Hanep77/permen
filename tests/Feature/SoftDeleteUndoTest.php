@@ -159,3 +159,69 @@ test('projects cannot link to another users goal', function () {
 
     $this->assertDatabaseCount('projects', 0);
 });
+
+dataset('todo parent contexts', [
+    'project' => ['projects.todos', 'project_id'],
+    'goal' => ['goals.todos', 'goal_id'],
+    'learning item' => ['learning-items.todos', 'learning_item_id'],
+]);
+
+test('deleting a todo opened from a parent context returns to that parent tab', function (string $routeName, string $foreignKey) {
+    $user = User::factory()->create();
+    $parent = match ($foreignKey) {
+        'project_id' => Project::factory()->for($user)->create(),
+        'goal_id' => Goal::factory()->for($user)->create(),
+        'learning_item_id' => LearningItem::factory()->for($user)->create(),
+    };
+    $todo = Todo::factory()->for($user)->create([$foreignKey => $parent->id]);
+    $this->actingAs($user);
+
+    $response = $this->delete(route('todos.destroy', $todo));
+
+    $response->assertRedirect(route($routeName, $parent));
+    $this->assertSoftDeleted($todo);
+})->with('todo parent contexts');
+
+test('deleting parented records returns to their parent tab', function () {
+    $user = User::factory()->create();
+    $goal = Goal::factory()->for($user)->create();
+    $project = Project::factory()->for($user)->for($goal)->create();
+    $learningItem = LearningItem::factory()->for($user)->for($goal)->create();
+    $opportunity = Opportunity::factory()->for($user)->for($goal)->create();
+    $projectNote = Note::factory()->for($user)->create(['project_id' => $project->id]);
+    $goalNote = Note::factory()->for($user)->create(['goal_id' => $goal->id]);
+    $projectResource = Resource::factory()->for($user)->create(['project_id' => $project->id]);
+    $goalResource = Resource::factory()->for($user)->create(['goal_id' => $goal->id]);
+    $learningResource = Resource::factory()->for($user)->create(['learning_item_id' => $learningItem->id]);
+    $this->actingAs($user);
+
+    $this->delete(route('notes.destroy', $projectNote))
+        ->assertRedirect(route('projects.notes', $project));
+    $this->delete(route('notes.destroy', $goalNote))
+        ->assertRedirect(route('goals.notes', $goal));
+    $this->delete(route('resources.destroy', $projectResource))
+        ->assertRedirect(route('projects.resources', $project));
+    $this->delete(route('resources.destroy', $goalResource))
+        ->assertRedirect(route('goals.resources', $goal));
+    $this->delete(route('resources.destroy', $learningResource))
+        ->assertRedirect(route('learning-items.resources', $learningItem));
+    $this->delete(route('opportunities.destroy', $opportunity))
+        ->assertRedirect(route('goals.opportunities', $goal));
+    $this->delete(route('projects.destroy', $project))
+        ->assertRedirect(route('goals.projects', $goal));
+    $this->delete(route('learning-items.destroy', $learningItem))
+        ->assertRedirect(route('goals.learning-items', $goal));
+});
+
+test('deleting a child of a soft deleted parent falls back to the main index', function () {
+    $user = User::factory()->create();
+    $goal = Goal::factory()->for($user)->create();
+    $project = Project::factory()->for($user)->for($goal)->create();
+    $goal->delete();
+    $this->actingAs($user);
+
+    $this->delete(route('projects.destroy', $project))
+        ->assertRedirect(route('projects.index'));
+
+    $this->assertSoftDeleted($project);
+});

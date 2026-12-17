@@ -138,9 +138,15 @@ class LearningItemController extends Controller
     {
         $this->authorize('delete', $learningItem);
 
+        $goalId = $learningItem->goal_id;
+
         $learningItem->delete();
 
         $this->flashUndo('Learning item deleted.', 'learning-items', $learningItem->id);
+
+        if ($goalId !== null && Goal::whereKey($goalId)->exists()) {
+            return redirect()->route('goals.learning-items', $goalId);
+        }
 
         return redirect()->route('learning-items.index');
     }

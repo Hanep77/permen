@@ -175,9 +175,20 @@ class NoteController extends Controller
     {
         $this->authorize('delete', $note);
 
+        $projectId = $note->project_id;
+        $goalId = $note->goal_id;
+
         $note->delete();
 
         $this->flashUndo('Note deleted.', 'notes', $note->id);
+
+        if ($projectId !== null && Project::whereKey($projectId)->exists()) {
+            return redirect()->route('projects.notes', $projectId);
+        }
+
+        if ($goalId !== null && Goal::whereKey($goalId)->exists()) {
+            return redirect()->route('goals.notes', $goalId);
+        }
 
         return redirect()->route('notes.index');
     }

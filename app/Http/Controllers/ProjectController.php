@@ -136,9 +136,15 @@ class ProjectController extends Controller
     {
         $this->authorize('delete', $project);
 
+        $goalId = $project->goal_id;
+
         $project->delete();
 
         $this->flashUndo('Project deleted.', 'projects', $project->id);
+
+        if ($goalId !== null && Goal::whereKey($goalId)->exists()) {
+            return redirect()->route('goals.projects', $goalId);
+        }
 
         return redirect()->route('projects.index');
     }

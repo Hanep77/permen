@@ -158,9 +158,25 @@ class ResourceController extends Controller
     {
         $this->authorize('delete', $resource);
 
+        $projectId = $resource->project_id;
+        $goalId = $resource->goal_id;
+        $learningItemId = $resource->learning_item_id;
+
         $resource->delete();
 
         $this->flashUndo('Resource deleted.', 'resources', $resource->id);
+
+        if ($projectId !== null && Project::whereKey($projectId)->exists()) {
+            return redirect()->route('projects.resources', $projectId);
+        }
+
+        if ($goalId !== null && Goal::whereKey($goalId)->exists()) {
+            return redirect()->route('goals.resources', $goalId);
+        }
+
+        if ($learningItemId !== null && LearningItem::whereKey($learningItemId)->exists()) {
+            return redirect()->route('learning-items.resources', $learningItemId);
+        }
 
         return redirect()->route('resources.index');
     }
