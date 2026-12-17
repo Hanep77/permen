@@ -171,7 +171,7 @@ class OpportunityController extends Controller
 
         $goalId = $opportunity->goal_id;
 
-        $opportunity->delete();
+        $opportunity->deleteWithChildren();
 
         $this->flashUndo('Opportunity deleted.', 'opportunities', $opportunity->id);
 

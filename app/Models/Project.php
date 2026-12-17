@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Concerns\CascadesSoftDeletes;
 use App\Enums\ProjectStatus;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -41,7 +42,7 @@ use Illuminate\Support\Carbon;
 #[Fillable(['user_id', 'goal_id', 'title', 'description', 'status', 'start_date', 'target_date', 'completed_at'])]
 class Project extends Model
 {
-    use HasFactory, SoftDeletes;
+    use CascadesSoftDeletes, HasFactory, SoftDeletes;
 
     protected function casts(): array
     {
@@ -90,6 +91,11 @@ class Project extends Model
     public function todos(): HasMany
     {
         return $this->hasMany(Todo::class);
+    }
+
+    protected function cascadeDeleteRelations(): array
+    {
+        return ['notes', 'resources', 'todos'];
     }
 
     public function scopeActive($query)

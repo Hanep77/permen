@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Concerns\CascadesSoftDeletes;
 use App\Enums\LearningItemType;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
@@ -36,7 +37,7 @@ use Illuminate\Support\Carbon;
 #[Fillable(['user_id', 'goal_id', 'title', 'description', 'type', 'start_at', 'completed_at'])]
 class LearningItem extends Model
 {
-    use HasFactory, SoftDeletes;
+    use CascadesSoftDeletes, HasFactory, SoftDeletes;
 
     protected function casts(): array
     {
@@ -65,6 +66,11 @@ class LearningItem extends Model
     public function resources(): HasMany
     {
         return $this->hasMany(Resource::class);
+    }
+
+    protected function cascadeDeleteRelations(): array
+    {
+        return ['resources', 'todos'];
     }
 
     public function scopeCompleted($query)

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Concerns\CascadesSoftDeletes;
 use App\Enums\ResourceType;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -36,7 +37,7 @@ use Illuminate\Support\Carbon;
 #[Fillable(['user_id', 'project_id', 'goal_id', 'learning_item_id', 'title', 'description', 'url', 'type'])]
 class Resource extends Model
 {
-    use HasFactory, SoftDeletes;
+    use CascadesSoftDeletes, HasFactory, SoftDeletes;
 
     protected function casts(): array
     {

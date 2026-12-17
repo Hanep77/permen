@@ -178,7 +178,7 @@ class NoteController extends Controller
         $projectId = $note->project_id;
         $goalId = $note->goal_id;
 
-        $note->delete();
+        $note->deleteWithChildren();
 
         $this->flashUndo('Note deleted.', 'notes', $note->id);
 

@@ -138,7 +138,7 @@ class ProjectController extends Controller
 
         $goalId = $project->goal_id;
 
-        $project->delete();
+        $project->deleteWithChildren();
 
         $this->flashUndo('Project deleted.', 'projects', $project->id);
 

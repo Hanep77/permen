@@ -136,7 +136,12 @@ export default function NotesShow({ note, projects, goals }: Props) {
     });
 
     const saveNote = useCallback(
-        async (noteId: number, snapshot: string, payload: NotePayload) => {
+        async (
+            noteId: number,
+            snapshot: string,
+            payload: NotePayload,
+            keepalive = false,
+        ) => {
             if (savingRef.current) {
                 pendingSaveRef.current = true;
 
@@ -159,6 +164,7 @@ export default function NotesShow({ note, projects, goals }: Props) {
                     },
                     credentials: 'same-origin',
                     body: JSON.stringify(payload),
+                    ...(keepalive ? { keepalive: true } : {}),
                 });
 
                 const data = (await response.json().catch(() => null)) as {
@@ -219,6 +225,7 @@ export default function NotesShow({ note, projects, goals }: Props) {
                                 noteId,
                                 latestSnapshot,
                                 buildPayload(latestRef.current),
+                                keepalive,
                             );
                         }
                     }
@@ -228,26 +235,40 @@ export default function NotesShow({ note, projects, goals }: Props) {
         [],
     );
 
-    const flushSave = useCallback(() => {
-        const noteId = activeNoteIdRef.current;
+    const flushSave = useCallback(
+        (keepalive = false) => {
+            const noteId = activeNoteIdRef.current;
 
-        if (noteId === null) {
-            return;
-        }
+            if (noteId === null) {
+                return;
+            }
 
-        if (saveTimerRef.current !== null) {
-            window.clearTimeout(saveTimerRef.current);
-            saveTimerRef.current = null;
-        }
+            if (saveTimerRef.current !== null) {
+                window.clearTimeout(saveTimerRef.current);
+                saveTimerRef.current = null;
+            }
 
-        const snapshot = buildSnapshot(latestRef.current);
+            const snapshot = buildSnapshot(latestRef.current);
 
-        if (snapshot === lastSavedRef.current || savingRef.current) {
-            return;
-        }
+            if (snapshot === lastSavedRef.current) {
+                return;
+            }
 
-        void saveNote(noteId, snapshot, buildPayload(latestRef.current));
-    }, [saveNote]);
+            if (savingRef.current) {
+                pendingSaveRef.current = true;
+
+                return;
+            }
+
+            void saveNote(
+                noteId,
+                snapshot,
+                buildPayload(latestRef.current),
+                keepalive,
+            );
+        },
+        [saveNote],
+    );
 
     useEffect(() => {
         if (activeNoteIdRef.current === note.id) {
@@ -324,6 +345,25 @@ export default function NotesShow({ note, projects, goals }: Props) {
             }
         };
     }, [title, content, projectId, goalId, note.id, saveNote]);
+
+    useEffect(() => {
+        const handlePageHide = () => flushSave(true);
+        const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+            if (buildSnapshot(latestRef.current) !== lastSavedRef.current) {
+                event.preventDefault();
+                event.returnValue = '';
+            }
+        };
+
+        window.addEventListener('pagehide', handlePageHide);
+        window.addEventListener('beforeunload', handleBeforeUnload);
+
+        return () => {
+            window.removeEventListener('pagehide', handlePageHide);
+            window.removeEventListener('beforeunload', handleBeforeUnload);
+            flushSave(true);
+        };
+    }, [flushSave]);
 
     useEffect(() => {
         const handleKeyDown = (event: KeyboardEvent) => {

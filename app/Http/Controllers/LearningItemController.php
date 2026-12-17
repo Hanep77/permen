@@ -140,7 +140,7 @@ class LearningItemController extends Controller
 
         $goalId = $learningItem->goal_id;
 
-        $learningItem->delete();
+        $learningItem->deleteWithChildren();
 
         $this->flashUndo('Learning item deleted.', 'learning-items', $learningItem->id);
 

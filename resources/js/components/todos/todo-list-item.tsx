@@ -235,8 +235,15 @@ export function TodoListItem({
 
     return (
         <li
+            onClick={(event) => {
+                if ((event.target as HTMLElement).closest('a, button, input')) {
+                    return;
+                }
+
+                router.visit(todos.show(todo.id).url);
+            }}
             className={cn(
-                'group hover:bg-on-surface/5 flex items-center gap-3 px-1 py-3 transition-colors first:pt-1 last:pb-1 sm:rounded-xs',
+                'group hover:bg-on-surface/5 flex cursor-pointer items-center gap-3 px-1 py-3 transition-colors first:pt-1 last:pb-1 sm:rounded-xs',
                 isDone && 'opacity-55',
             )}
         >

@@ -2,7 +2,10 @@
 
 namespace App\Http\Middleware;
 
+use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+use Inertia\Inertia;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -15,6 +18,24 @@ class HandleInertiaRequests extends Middleware
      * @var string
      */
     protected $rootView = 'app';
+
+    public function handle(Request $request, Closure $next)
+    {
+        if ($request->hasSession()) {
+            $success = $request->session()->get('success');
+
+            if (is_string($success) && $success !== '') {
+                Inertia::flash('toast', [
+                    'id' => (string) Str::uuid(),
+                    'type' => 'success',
+                    'message' => $success,
+                ]);
+                $request->session()->forget('success');
+            }
+        }
+
+        return parent::handle($request, $next);
+    }
 
     /**
      * Determines the current asset version.

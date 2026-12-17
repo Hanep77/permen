@@ -152,7 +152,7 @@ class GoalController extends Controller
     {
         $this->authorize('delete', $goal);
 
-        $goal->delete();
+        $goal->deleteWithChildren();
 
         $this->flashUndo('Goal deleted.', 'goals', $goal->id);
 

@@ -5,7 +5,7 @@ import resources from '@/routes/resources';
 import projects from '@/routes/projects';
 import goals from '@/routes/goals';
 import learningItems from '@/routes/learning-items';
-import { Link } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
 import { Plus, Globe } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -124,7 +124,18 @@ export default function ResourcesIndex({
                 {resourcesData.data.map((resource) => (
                     <div
                         key={resource.id}
-                        className="border-outline-variant hover:bg-on-surface/5 border-outline-variant hover:bg-on-surface/8 flex items-center justify-between gap-2 rounded-md border p-4 transition-colors"
+                        onClick={(event) => {
+                            if (
+                                (event.target as HTMLElement).closest(
+                                    'a, button, input',
+                                )
+                            ) {
+                                return;
+                            }
+
+                            router.visit(resources.show(resource.id).url);
+                        }}
+                        className="border-outline-variant hover:bg-on-surface/5 border-outline-variant hover:bg-on-surface/8 flex cursor-pointer items-center justify-between gap-2 rounded-md border p-4 transition-colors"
                     >
                         <div className="min-w-0 flex-1">
                             <div className="flex flex-wrap items-center gap-2">

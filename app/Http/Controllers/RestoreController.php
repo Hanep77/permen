@@ -42,7 +42,7 @@ class RestoreController extends Controller
         Gate::authorize('delete', $model);
 
         if ($model->trashed()) {
-            $model->restore();
+            $model->restoreWithChildren();
         }
 
         Inertia::flash('toast', [

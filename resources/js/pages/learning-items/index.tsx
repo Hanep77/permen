@@ -126,7 +126,10 @@ export default function LearningItemsIndex({
         >
             <CrudList>
                 {learningItemsData.data.map((item) => (
-                    <CrudListItem key={item.id}>
+                    <CrudListItem
+                        key={item.id}
+                        rowHref={learningItems.show(item.id).url}
+                    >
                         <div className="flex flex-1 items-center justify-between gap-3">
                             <div className="flex min-w-0 flex-1 items-center gap-3">
                                 <div className="bg-primary-container bg-primary-container/30 flex h-10 w-10 items-center justify-center rounded-md">

@@ -232,7 +232,10 @@ class TodoController extends Controller
                 continue;
             }
 
-            $todo = Todo::where('user_id', $request->user()->id)->find($entry['id'] ?? null);
+            $todo = Todo::query()
+                ->where('user_id', $request->user()->id)
+                ->whereKey($entry['id'] ?? null)
+                ->first();
 
             if ($todo === null) {
                 continue;
@@ -264,7 +267,7 @@ class TodoController extends Controller
             default => null,
         };
 
-        $todo->delete();
+        $todo->deleteWithChildren();
 
         $this->flashUndo('Todo deleted.', 'todos', $todo->id);
 

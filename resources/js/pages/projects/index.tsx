@@ -109,7 +109,10 @@ export default function ProjectsIndex({
         >
             <CrudList>
                 {projectsData.data.map((project) => (
-                    <CrudListItem key={project.id}>
+                    <CrudListItem
+                        key={project.id}
+                        rowHref={projects.show(project.id).url}
+                    >
                         <div className="flex items-center gap-2">
                             <Link
                                 href={projects.show(project.id).url}

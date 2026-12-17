@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Concerns\CascadesSoftDeletes;
 use App\Enums\EstimatedValue;
 use App\Enums\OpportunityStatus;
 use App\Enums\Priority;
@@ -40,7 +41,7 @@ use Illuminate\Support\Carbon;
 #[Fillable(['user_id', 'goal_id', 'project_id', 'title', 'description', 'status', 'source', 'priority', 'estimated_value', 'next_action', 'due_date'])]
 class Opportunity extends Model
 {
-    use HasFactory, SoftDeletes;
+    use CascadesSoftDeletes, HasFactory, SoftDeletes;
 
     protected function casts(): array
     {

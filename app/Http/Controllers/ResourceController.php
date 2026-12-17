@@ -162,7 +162,7 @@ class ResourceController extends Controller
         $goalId = $resource->goal_id;
         $learningItemId = $resource->learning_item_id;
 
-        $resource->delete();
+        $resource->deleteWithChildren();
 
         $this->flashUndo('Resource deleted.', 'resources', $resource->id);
 

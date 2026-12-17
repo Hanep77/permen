@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Concerns\CascadesSoftDeletes;
 use App\Enums\Priority;
 use App\Enums\TodoStatus;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -39,7 +40,7 @@ use Illuminate\Support\Carbon;
 #[Fillable(['user_id', 'project_id', 'goal_id', 'learning_item_id', 'title', 'description', 'status', 'priority', 'due_date', 'completed_at'])]
 class Todo extends Model
 {
-    use HasFactory, SoftDeletes;
+    use CascadesSoftDeletes, HasFactory, SoftDeletes;
 
     protected function casts(): array
     {

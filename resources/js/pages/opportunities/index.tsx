@@ -133,7 +133,10 @@ export default function OpportunitiesIndex({
         >
             <CrudList>
                 {opportunitiesData.data.map((opp) => (
-                    <CrudListItem key={opp.id}>
+                    <CrudListItem
+                        key={opp.id}
+                        rowHref={opportunities.show(opp.id).url}
+                    >
                         <div className="flex items-center gap-2">
                             <Link
                                 href={opportunities.show(opp.id).url}
