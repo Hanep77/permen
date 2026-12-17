@@ -153,6 +153,7 @@ export default function AppSidebarDashboardLayout({
         notifications: NotificationsPayload | null;
     }>();
     const notifications = page.props.notifications;
+    const isFullBleed = page.component === 'notes/show';
 
     const handleSearch = (event: React.FormEvent) => {
         event.preventDefault();
@@ -486,8 +487,14 @@ export default function AppSidebarDashboardLayout({
                     </div>
                 </header>
 
-                <main className="bg-surface p-4 sm:p-6 lg:p-8">
-                    {breadcrumbs && breadcrumbs.length > 0 && (
+                <main
+                    className={
+                        isFullBleed
+                            ? 'bg-surface'
+                            : 'bg-surface p-4 sm:p-6 lg:p-8'
+                    }
+                >
+                    {!isFullBleed && breadcrumbs && breadcrumbs.length > 0 && (
                         <nav className="mb-6" aria-label="Breadcrumb">
                             <ol className="text-body-small text-on-surface-variant flex items-center gap-2">
                                 {breadcrumbs.map((crumb, index) => (

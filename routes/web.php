@@ -41,6 +41,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('todos/bulk', [TodoController::class, 'bulkUpdate'])->name('todos.bulk');
     Route::resource('todos', TodoController::class);
 
+    Route::post('notes/quick', [NoteController::class, 'quickCreate'])->name('notes.quick');
     Route::resource('notes', NoteController::class);
     Route::resource('resources', ResourceController::class);
     Route::resource('learning-items', LearningItemController::class)->names('learning-items');

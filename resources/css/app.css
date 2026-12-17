@@ -377,110 +377,237 @@
 }
 
 @utility form-input {
-    @apply w-full rounded-xs border border-outline bg-transparent px-4 py-3 text-body-large text-on-surface shadow-none transition outline-none placeholder:text-on-surface-variant/70 hover:border-on-surface focus:border-2 focus:border-primary disabled:cursor-not-allowed disabled:border-on-surface/20 disabled:bg-on-surface/5 disabled:text-on-surface/40;
+    @apply border-outline text-body-large text-on-surface placeholder:text-on-surface-variant/70 hover:border-on-surface focus:border-primary disabled:border-on-surface/20 disabled:bg-on-surface/5 disabled:text-on-surface/40 w-full rounded-xs border bg-transparent px-4 py-3 shadow-none transition outline-none focus:border-2 disabled:cursor-not-allowed;
 }
 
 @utility button-primary {
-    @apply bg-primary-container text-on-primary-container inline-flex h-14 items-center justify-center gap-2 rounded-lg px-6 text-label-large shadow-none transition hover:elevation-1 focus:outline-none disabled:cursor-not-allowed disabled:opacity-40;
+    @apply bg-primary-container text-on-primary-container text-label-large hover:elevation-1 inline-flex h-14 items-center justify-center gap-2 rounded-lg px-6 shadow-none transition focus:outline-none disabled:cursor-not-allowed disabled:opacity-40;
 }
 
-/* ---- Markdown editor (uiw) + rendered markdown on M3 surfaces ---- */
+/* ---- Medium-style editor + rendered markdown on M3 surfaces ---- */
 
-.markdown-editor-wrapper .w-md-editor {
-    border: none !important;
-    box-shadow: none !important;
+.markdown-view .wmde-markdown,
+.medium-editor-shell .ProseMirror {
     background-color: transparent !important;
-    color: var(--md-on-surface);
-}
-
-.markdown-editor-wrapper .w-md-editor-toolbar {
-    background-color: var(--md-surface-container-high) !important;
-    border-bottom: 1px solid var(--md-outline-variant) !important;
-}
-
-.markdown-editor-wrapper .w-md-editor-text-input,
-.markdown-editor-wrapper .w-md-editor-text-input > textarea {
     color: var(--md-on-surface) !important;
-    background-color: transparent !important;
+    font-family: inherit;
+    font-size: 1rem;
+    line-height: 1.5;
+    word-break: break-word;
 }
 
 .markdown-view .wmde-markdown {
-    background-color: transparent !important;
-    color: var(--md-on-surface-variant) !important;
-    font-size: 0.875rem;
-    line-height: 1.625;
+    padding: 0 !important;
+}
+
+.markdown-view .wmde-markdown > :first-child,
+.medium-editor-shell .ProseMirror > :first-child {
+    margin-top: 0;
+}
+
+.markdown-view .wmde-markdown > :last-child,
+.medium-editor-shell .ProseMirror > :last-child {
+    margin-bottom: 0;
+}
+
+.markdown-view .wmde-markdown p,
+.medium-editor-shell .ProseMirror p {
+    margin: 0 0 0.9em;
 }
 
 .markdown-view .wmde-markdown h1,
 .markdown-view .wmde-markdown h2,
 .markdown-view .wmde-markdown h3,
-.markdown-view .wmde-markdown h4 {
+.markdown-view .wmde-markdown h4,
+.medium-editor-shell .ProseMirror h1,
+.medium-editor-shell .ProseMirror h2,
+.medium-editor-shell .ProseMirror h3 {
     color: var(--md-on-surface) !important;
     border-bottom: none !important;
-    font-weight: 600;
-    margin: 1em 0 0.5em;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
 }
 
-.markdown-view .wmde-markdown h1 {
-    font-size: 1.25rem;
+.markdown-view .wmde-markdown h1,
+.medium-editor-shell .ProseMirror h1 {
+    font-size: 1.75rem;
+    margin: 1.4em 0 0.5em;
 }
-.markdown-view .wmde-markdown h2 {
-    font-size: 1.125rem;
+
+.markdown-view .wmde-markdown h2,
+.medium-editor-shell .ProseMirror h2 {
+    font-size: 1.4rem;
+    margin: 1.3em 0 0.45em;
 }
-.markdown-view .wmde-markdown h3 {
+
+.markdown-view .wmde-markdown h3,
+.medium-editor-shell .ProseMirror h3 {
+    font-size: 1.15rem;
+    margin: 1.2em 0 0.4em;
+}
+
+.markdown-view .wmde-markdown h4 {
     font-size: 1rem;
+    margin: 1.1em 0 0.35em;
 }
 
-.markdown-view .wmde-markdown p,
+.markdown-view .wmde-markdown strong,
+.medium-editor-shell .ProseMirror strong {
+    color: var(--md-on-surface);
+    font-weight: 650;
+}
+
+.markdown-view .wmde-markdown em,
+.medium-editor-shell .ProseMirror em {
+    font-style: italic;
+}
+
 .markdown-view .wmde-markdown ul,
-.markdown-view .wmde-markdown ol {
-    margin: 0.5em 0;
+.medium-editor-shell .ProseMirror ul {
+    list-style: disc;
+    padding-left: 1.5rem;
+    margin: 0.75em 0;
 }
 
-.markdown-view .wmde-markdown a {
+.markdown-view .wmde-markdown ol,
+.medium-editor-shell .ProseMirror ol {
+    list-style: decimal;
+    padding-left: 1.5rem;
+    margin: 0.75em 0;
+}
+
+.markdown-view .wmde-markdown li,
+.medium-editor-shell .ProseMirror li {
+    margin: 0.25em 0;
+    padding-left: 0.15rem;
+}
+
+.markdown-view .wmde-markdown li::marker,
+.medium-editor-shell .ProseMirror li::marker {
+    color: var(--md-on-surface-variant);
+}
+
+.markdown-view .wmde-markdown li > p,
+.medium-editor-shell .ProseMirror li > p {
+    margin: 0.2em 0;
+}
+
+.markdown-view .wmde-markdown a,
+.medium-editor-shell .ProseMirror a {
     color: var(--md-primary) !important;
+    text-decoration: underline;
+    text-underline-offset: 2px;
 }
 
-.markdown-view .wmde-markdown code {
-    background-color: var(--md-surface-container-highest) !important;
-    border-radius: 0.25rem;
-    padding: 0.1em 0.35em;
-    font-size: 0.85em;
+.markdown-view .wmde-markdown code,
+.medium-editor-shell .ProseMirror code {
+    background-color: var(--md-surface-container-high) !important;
+    border-radius: 0.3rem;
+    padding: 0.15em 0.35em;
+    font-family:
+        ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.875em;
 }
 
-.markdown-view .wmde-markdown pre {
+.markdown-view .wmde-markdown pre,
+.medium-editor-shell .ProseMirror pre {
     background-color: var(--md-surface-container-high) !important;
     border-radius: 0.5rem;
-    padding: 0.75rem;
+    padding: 0.875rem 1rem;
     overflow-x: auto;
+    margin: 1em 0;
 }
 
-.markdown-view .wmde-markdown pre code {
+.markdown-view .wmde-markdown pre code,
+.medium-editor-shell .ProseMirror pre code {
     background-color: transparent !important;
     padding: 0;
+    font-size: 0.875rem;
 }
 
-.markdown-view .wmde-markdown blockquote {
+.markdown-view .wmde-markdown blockquote,
+.medium-editor-shell .ProseMirror blockquote {
     border-left: 3px solid var(--md-primary) !important;
-    padding-left: 0.75rem;
-    margin: 0.75em 0;
-    opacity: 0.9;
+    padding: 0.1rem 0 0.1rem 1rem;
+    margin: 1em 0;
+    color: var(--md-on-surface-variant);
+    font-style: italic;
+}
+
+.markdown-view .wmde-markdown blockquote p,
+.medium-editor-shell .ProseMirror blockquote p {
+    margin: 0.35em 0;
 }
 
 .markdown-view .wmde-markdown table {
     display: block;
+    width: 100%;
     overflow-x: auto;
-    margin: 0.75em 0;
+    border-collapse: collapse;
+    margin: 1em 0;
+    font-size: 0.9rem;
 }
 
-.markdown-view .wmde-markdown img {
+.markdown-view .wmde-markdown th,
+.markdown-view .wmde-markdown td {
+    border: 1px solid var(--md-outline-variant);
+    padding: 0.5rem 0.75rem;
+    text-align: left;
+}
+
+.markdown-view .wmde-markdown th {
+    background-color: var(--md-surface-container-high);
+    font-weight: 600;
+}
+
+.markdown-view .wmde-markdown img,
+.medium-editor-shell .ProseMirror img {
     border-radius: 0.5rem;
     max-width: 100%;
+    height: auto;
 }
 
 .markdown-view .wmde-markdown hr {
-    border-color: var(--md-outline-variant) !important;
-    margin: 1em 0;
+    border: none;
+    border-top: 1px solid var(--md-outline-variant) !important;
+    margin: 1.75em 0;
+}
+
+.medium-editor-shell .ProseMirror {
+    min-height: var(--editor-min-height, 200px);
+    padding: 1.1rem 1.25rem;
+    outline: none;
+}
+
+.medium-editor-shell .ProseMirror-focused {
+    outline: none;
+}
+
+.medium-editor-shell .ProseMirror p.is-editor-empty:first-child::before {
+    color: var(--md-on-surface-variant);
+    content: attr(data-placeholder);
+    float: left;
+    height: 0;
+    pointer-events: none;
+    opacity: 0.65;
+}
+
+.medium-editor-shell .ProseMirror h1,
+.medium-editor-shell .ProseMirror h2,
+.medium-editor-shell .ProseMirror h3 {
+    margin: 1em 0 0.4em;
+}
+
+.medium-editor-shell .ProseMirror hr {
+    border: none;
+    border-top: 1px solid var(--md-outline-variant);
+    margin: 1.5em 0;
+}
+
+.medium-editor-shell .ProseMirror-selectednode {
+    outline: 2px solid var(--md-primary);
+    border-radius: 0.25rem;
 }
 
 /* ---- right-side sheet ---- */
@@ -508,4 +635,9 @@
 
 .animate-sheet-fade {
     animation: sheet-fade-in 180ms ease-out;
+}
+
+.medium-editor-shell.medium-editor-plain .ProseMirror {
+    min-height: var(--editor-min-height, 320px);
+    padding: 0;
 }

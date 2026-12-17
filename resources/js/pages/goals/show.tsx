@@ -5,7 +5,6 @@ import { Calendar, Clock, Plus, Target } from 'lucide-react';
 import goals from '@/routes/goals';
 import projects from '@/routes/projects';
 import opportunities from '@/routes/opportunities';
-import notes from '@/routes/notes';
 import resources from '@/routes/resources';
 import learningItems from '@/routes/learning-items';
 import { Badge } from '@/components/ui/badge';
@@ -14,6 +13,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { MarkdownContent } from '@/components/ui/markdown-content';
 import { GoalLayout, type GoalSummary } from '@/components/goals/goal-layout';
 import { NewTodoButton } from '@/components/todos/todo-drawer';
+import { NewNoteButton } from '@/components/notes/new-note-button';
 import type { BreadcrumbItem } from '@/types/navigation';
 
 interface Props {
@@ -146,17 +146,12 @@ export default function GoalsShow({ goal }: Props) {
                                 <Plus className="size-4" />
                                 Add Opportunity
                             </Button>
-                            <Button
+                            <NewNoteButton
+                                goalId={goal.id}
                                 variant="outline"
-                                as={Link}
-                                href={notes.create.url({
-                                    query: { goal_id: goal.id },
-                                })}
+                                label="Add Note"
                                 className="w-full justify-start"
-                            >
-                                <Plus className="size-4" />
-                                Add Note
-                            </Button>
+                            />
                             <Button
                                 variant="outline"
                                 as={Link}

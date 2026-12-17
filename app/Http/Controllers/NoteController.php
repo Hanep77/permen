@@ -8,7 +8,9 @@ use App\Http\Requests\Note\UpdateNoteRequest;
 use App\Models\Goal;
 use App\Models\Note;
 use App\Models\Project;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -16,47 +18,14 @@ class NoteController extends Controller
 {
     use AppliesIndexFilters;
 
-    public function index(): Response
+    public function index(Request $request): Response
     {
-        $filters = [
-            'search' => request()->string('search')->trim()->toString(),
-            'project_id' => request()->string('project_id')->toString(),
-            'goal_id' => request()->string('goal_id')->toString(),
-            'scope' => request()->string('scope')->toString(),
-        ];
-
-        $notesQuery = Note::with(['project', 'goal', 'user'])->where('user_id', request()->user()->id);
-        $this->applyScopeFilter($notesQuery, $filters['scope'], ['project_id', 'goal_id']);
-        $this->applySearchFilter($notesQuery, $filters['search'], ['title', 'content']);
-        $this->applyExactFilter($notesQuery, 'project_id', $filters['project_id']);
-        $this->applyExactFilter($notesQuery, 'goal_id', $filters['goal_id']);
-
-        $notes = $notesQuery->latest()->paginate(10)->withQueryString();
-
-        return Inertia::render('notes/index', [
-            'notes' => $notes,
-            'filters' => $filters,
-        ]);
+        return Inertia::render('notes/index', $this->workspaceData($request));
     }
 
-    public function create(): Response
+    public function create(): RedirectResponse
     {
-        $userId = request()->user()->id;
-
-        $project = request()->filled('project_id')
-            ? Project::where('user_id', $userId)->find(request()->query('project_id'), ['id', 'title'])
-            : null;
-
-        $goal = request()->filled('goal_id')
-            ? Goal::where('user_id', $userId)->find(request()->query('goal_id'), ['id', 'title'])
-            : null;
-
-        return Inertia::render('notes/create', [
-            'preset' => [
-                'project' => $project,
-                'goal' => $goal,
-            ],
-        ]);
+        return redirect()->route('notes.index');
     }
 
     public function store(StoreNoteRequest $request): RedirectResponse
@@ -96,37 +65,110 @@ class NoteController extends Controller
         $this->authorize('view', $note);
 
         $note->load(['project', 'goal', 'user']);
+        $userId = request()->user()->id;
 
         return Inertia::render('notes/show', [
             'note' => $note,
+            ...$this->parentOptions($userId),
         ]);
     }
 
-    public function edit(Note $note): Response
+    public function edit(Note $note): RedirectResponse
     {
         $this->authorize('update', $note);
 
-        $projects = Project::where('user_id', request()->user()->id)
-            ->get(['id', 'title']);
-
-        $goals = Goal::where('user_id', request()->user()->id)
-            ->get(['id', 'title']);
-
-        return Inertia::render('notes/edit', [
-            'note' => $note,
-            'projects' => $projects,
-            'goals' => $goals,
-        ]);
+        return redirect()->route('notes.show', $note);
     }
 
-    public function update(UpdateNoteRequest $request, Note $note): RedirectResponse
+    public function quickCreate(Request $request): RedirectResponse
+    {
+        $userId = $request->user()->id;
+        $projectId = $request->integer('project_id');
+        $goalId = $request->integer('goal_id');
+
+        $project = $projectId > 0
+            ? Project::where('user_id', $userId)->find($projectId)
+            : null;
+
+        $goal = $goalId > 0
+            ? Goal::where('user_id', $userId)->find($goalId)
+            : null;
+
+        $note = Note::create([
+            'user_id' => $userId,
+            'project_id' => $project?->id,
+            'goal_id' => $goal?->id,
+            'title' => 'Untitled',
+            'content' => '',
+        ]);
+
+        return redirect()->route('notes.show', $note)
+            ->with('success', 'Note created successfully.');
+    }
+
+    public function update(UpdateNoteRequest $request, Note $note): RedirectResponse|JsonResponse
     {
         $this->authorize('update', $note);
 
-        $note->update($request->validated());
+        $validated = $request->validated();
+
+        foreach (['title', 'content'] as $field) {
+            if (array_key_exists($field, $validated) && $validated[$field] === null) {
+                $validated[$field] = '';
+            }
+        }
+
+        $note->update($validated);
+
+        if ($request->expectsJson()) {
+            $note->load(['project', 'goal', 'user']);
+
+            return response()->json([
+                'note' => $note,
+                'saved_at' => now()->toIso8601String(),
+            ]);
+        }
 
         return redirect()->route('notes.show', $note)
             ->with('success', 'Note updated successfully.');
+    }
+
+    /**
+     * @return array{notes: mixed, filters: array<string, string>}
+     */
+    private function workspaceData(Request $request): array
+    {
+        $filters = [
+            'search' => $request->string('search')->trim()->toString(),
+            'project_id' => $request->string('project_id')->toString(),
+            'goal_id' => $request->string('goal_id')->toString(),
+            'scope' => $request->string('scope')->toString(),
+        ];
+
+        $userId = $request->user()->id;
+        $notesQuery = Note::with(['project', 'goal', 'user'])->where('user_id', $userId);
+        $this->applyScopeFilter($notesQuery, $filters['scope'], ['project_id', 'goal_id']);
+        $this->applySearchFilter($notesQuery, $filters['search'], ['title', 'content']);
+        $this->applyExactFilter($notesQuery, 'project_id', $filters['project_id']);
+        $this->applyExactFilter($notesQuery, 'goal_id', $filters['goal_id']);
+
+        $notes = $notesQuery->latest('updated_at')->orderByDesc('id')->paginate(10)->withQueryString();
+
+        return [
+            'notes' => $notes,
+            'filters' => $filters,
+        ];
+    }
+
+    /**
+     * @return array{projects: mixed, goals: mixed}
+     */
+    private function parentOptions(int $userId): array
+    {
+        return [
+            'projects' => Project::where('user_id', $userId)->orderBy('title')->get(['id', 'title']),
+            'goals' => Goal::where('user_id', $userId)->orderBy('title')->get(['id', 'title']),
+        ];
     }
 
     public function destroy(Note $note): RedirectResponse

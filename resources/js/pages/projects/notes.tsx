@@ -1,16 +1,8 @@
-"use client";
+'use client';
 
-import { Link } from '@inertiajs/react';
-import { Plus } from 'lucide-react';
-import notes from '@/routes/notes';
 import projects from '@/routes/projects';
-import { Button } from '@/components/ui/button';
-import {
-    Card,
-    CardContent,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
+import notes from '@/routes/notes';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
 import {
     CrudList,
@@ -23,6 +15,7 @@ import {
     ProjectLayout,
     type ProjectSummary,
 } from '@/components/projects/project-layout';
+import { NewNoteButton } from '@/components/notes/new-note-button';
 import type { BreadcrumbItem } from '@/types/navigation';
 
 interface Note {
@@ -37,10 +30,6 @@ interface Props {
 }
 
 export default function ProjectNotes({ project, notes: notesData }: Props) {
-    const createHref = notes.create.url({
-        query: { project_id: project.id },
-    });
-
     const breadcrumbs: BreadcrumbItem[] = [
         { title: 'Dashboard', href: '/dashboard' },
         { title: 'Projects', href: projects.index().url },
@@ -61,10 +50,7 @@ export default function ProjectNotes({ project, notes: notesData }: Props) {
             <Card>
                 <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-4">
                     <CardTitle>Notes</CardTitle>
-                    <Button as={Link} href={createHref}>
-                        <Plus className="size-4" />
-                        Add Note
-                    </Button>
+                    <NewNoteButton projectId={project.id} label="Add Note" />
                 </CardHeader>
                 <CardContent>
                     {notesData.data.length === 0 ? (

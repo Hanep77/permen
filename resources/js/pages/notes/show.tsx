@@ -1,150 +1,510 @@
-"use client";
+'use client';
 
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
-import { Edit, Trash2, Calendar, Clock, FileText } from 'lucide-react';
-import notes from '@/routes/notes'
-import projects from '@/routes/projects'
-import goals from '@/routes/goals';
+import {
+    ArrowLeft,
+    Check,
+    Clock,
+    Loader2,
+    Trash2,
+    TriangleAlert,
+} from 'lucide-react';
+import notes from '@/routes/notes';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { MarkdownEditor } from '@/components/ui/markdown-editor';
 import type { BreadcrumbItem } from '@/types/navigation';
-import { useState } from 'react';
-import { MarkdownContent } from '@/components/ui/markdown-content';
+
+interface ParentOption {
+    id: number;
+    title: string;
+}
+
+interface NoteRecord {
+    id: number;
+    title: string;
+    content: string;
+    project_id: number | null;
+    goal_id: number | null;
+    project?: { id: number; title: string } | null;
+    goal?: { id: number; title: string } | null;
+    user?: { id: number; name: string };
+    created_at: string;
+    updated_at: string;
+}
 
 interface Props {
-    note: {
-        id: number;
-        project_id: number | null;
-        goal_id: number | null;
-        title: string;
-        content: string;
-        project?: { id: number; title: string } | null;
-        goal?: { id: number; title: string } | null;
-        user: { name: string };
-        created_at: string;
-        updated_at: string;
+    note: NoteRecord;
+    projects: ParentOption[];
+    goals: ParentOption[];
+}
+
+interface FormValues {
+    title: string;
+    content: string;
+    projectId: string;
+    goalId: string;
+}
+
+interface NotePayload {
+    title: string;
+    content: string;
+    project_id: number | null;
+    goal_id: number | null;
+}
+
+type SaveStatus = 'saved' | 'dirty' | 'saving' | 'error';
+
+function formatNoteDate(value: string | null | undefined): string {
+    if (!value) {
+        return '';
+    }
+
+    const date = new Date(value);
+    const now = new Date();
+
+    if (date.toDateString() === now.toDateString()) {
+        return date.toLocaleTimeString(undefined, {
+            hour: 'numeric',
+            minute: '2-digit',
+        });
+    }
+
+    return date.toLocaleDateString(undefined, {
+        month: 'short',
+        day: 'numeric',
+        year: date.getFullYear() === now.getFullYear() ? undefined : 'numeric',
+    });
+}
+
+function getCookie(name: string): string {
+    const match = document.cookie.match(new RegExp(`(^|;\\s*)${name}=([^;]*)`));
+
+    return match ? decodeURIComponent(match[2]) : '';
+}
+
+function buildPayload(values: FormValues): NotePayload {
+    return {
+        title: values.title,
+        content: values.content,
+        project_id: values.projectId === '' ? null : Number(values.projectId),
+        goal_id: values.goalId === '' ? null : Number(values.goalId),
     };
 }
 
-export default function NotesShow({ note }: Props) {
+function buildSnapshot(values: FormValues): string {
+    return JSON.stringify(buildPayload(values));
+}
+
+function valuesFromNote(note: NoteRecord): FormValues {
+    return {
+        title: note.title ?? '',
+        content: note.content ?? '',
+        projectId: note.project_id?.toString() ?? '',
+        goalId: note.goal_id?.toString() ?? '',
+    };
+}
+
+export default function NotesShow({ note, projects, goals }: Props) {
+    const initialValues = valuesFromNote(note);
+
+    const [title, setTitle] = useState(initialValues.title);
+    const [content, setContent] = useState(initialValues.content);
+    const [projectId, setProjectId] = useState(initialValues.projectId);
+    const [goalId, setGoalId] = useState(initialValues.goalId);
+    const [saveStatus, setSaveStatus] = useState<SaveStatus>('saved');
+    const [fieldErrors, setFieldErrors] = useState<{
+        title?: string;
+        content?: string;
+    }>({});
+    const [updatedAt, setUpdatedAt] = useState(note.updated_at ?? '');
     const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
-    const { delete: destroy, processing } = useForm({
+    const titleInputRef = useRef<HTMLInputElement>(null);
+    const activeNoteIdRef = useRef<number | null>(note.id);
+    const latestRef = useRef<FormValues>(initialValues);
+    const lastSavedRef = useRef(buildSnapshot(initialValues));
+    const saveTimerRef = useRef<number | null>(null);
+    const savingRef = useRef(false);
+    const pendingSaveRef = useRef(false);
+
+    latestRef.current = { title, content, projectId, goalId };
+
+    const { delete: destroy, processing: deleting } = useForm({
         _method: 'delete',
     });
 
+    const saveNote = useCallback(
+        async (noteId: number, snapshot: string, payload: NotePayload) => {
+            if (savingRef.current) {
+                pendingSaveRef.current = true;
+
+                return;
+            }
+
+            savingRef.current = true;
+
+            if (activeNoteIdRef.current === noteId) {
+                setSaveStatus('saving');
+            }
+
+            try {
+                const response = await fetch(notes.update(noteId).url, {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Accept: 'application/json',
+                        'X-XSRF-TOKEN': getCookie('XSRF-TOKEN'),
+                    },
+                    credentials: 'same-origin',
+                    body: JSON.stringify(payload),
+                });
+
+                const data = (await response.json().catch(() => null)) as {
+                    note?: NoteRecord;
+                    saved_at?: string;
+                    errors?: Record<string, string[]>;
+                } | null;
+
+                if (response.status === 422) {
+                    pendingSaveRef.current = false;
+
+                    if (activeNoteIdRef.current === noteId) {
+                        setFieldErrors({
+                            title: data?.errors?.title?.[0],
+                            content: data?.errors?.content?.[0],
+                        });
+                        setSaveStatus('error');
+                    }
+
+                    return;
+                }
+
+                if (!response.ok) {
+                    throw new Error('Failed to save note');
+                }
+
+                if (activeNoteIdRef.current === noteId) {
+                    const savedAt = data?.saved_at ?? new Date().toISOString();
+
+                    setFieldErrors({});
+                    setUpdatedAt(savedAt);
+                    lastSavedRef.current = snapshot;
+
+                    if (buildSnapshot(latestRef.current) === snapshot) {
+                        setSaveStatus('saved');
+                    } else {
+                        setSaveStatus('dirty');
+                        pendingSaveRef.current = true;
+                    }
+                }
+            } catch {
+                pendingSaveRef.current = false;
+
+                if (activeNoteIdRef.current === noteId) {
+                    setSaveStatus('error');
+                }
+            } finally {
+                savingRef.current = false;
+
+                if (pendingSaveRef.current) {
+                    pendingSaveRef.current = false;
+
+                    if (activeNoteIdRef.current === noteId) {
+                        const latestSnapshot = buildSnapshot(latestRef.current);
+
+                        if (latestSnapshot !== lastSavedRef.current) {
+                            void saveNote(
+                                noteId,
+                                latestSnapshot,
+                                buildPayload(latestRef.current),
+                            );
+                        }
+                    }
+                }
+            }
+        },
+        [],
+    );
+
+    const flushSave = useCallback(() => {
+        const noteId = activeNoteIdRef.current;
+
+        if (noteId === null) {
+            return;
+        }
+
+        if (saveTimerRef.current !== null) {
+            window.clearTimeout(saveTimerRef.current);
+            saveTimerRef.current = null;
+        }
+
+        const snapshot = buildSnapshot(latestRef.current);
+
+        if (snapshot === lastSavedRef.current || savingRef.current) {
+            return;
+        }
+
+        void saveNote(noteId, snapshot, buildPayload(latestRef.current));
+    }, [saveNote]);
+
+    useEffect(() => {
+        if (activeNoteIdRef.current === note.id) {
+            return;
+        }
+
+        activeNoteIdRef.current = note.id;
+
+        const values = valuesFromNote(note);
+        setTitle(values.title);
+        setContent(values.content);
+        setProjectId(values.projectId);
+        setGoalId(values.goalId);
+        setFieldErrors({});
+        setSaveStatus('saved');
+        setUpdatedAt(note.updated_at ?? '');
+        lastSavedRef.current = buildSnapshot(values);
+    }, [note]);
+
+    useEffect(() => {
+        if (
+            (note.title === '' || note.title === 'Untitled') &&
+            note.content.trim() === ''
+        ) {
+            titleInputRef.current?.focus();
+            titleInputRef.current?.select();
+        }
+        // Only run when the note itself changes.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [note.id]);
+
+    useEffect(() => {
+        if (!activeNoteIdRef.current) {
+            return;
+        }
+
+        const snapshot = buildSnapshot({ title, content, projectId, goalId });
+
+        if (snapshot === lastSavedRef.current) {
+            if (!savingRef.current) {
+                setSaveStatus((prev) => (prev === 'error' ? prev : 'saved'));
+            }
+
+            return;
+        }
+
+        setSaveStatus((prev) =>
+            prev === 'saving' || prev === 'error' ? prev : 'dirty',
+        );
+
+        if (saveTimerRef.current !== null) {
+            window.clearTimeout(saveTimerRef.current);
+        }
+
+        saveTimerRef.current = window.setTimeout(() => {
+            saveTimerRef.current = null;
+            const latestSnapshot = buildSnapshot(latestRef.current);
+
+            if (latestSnapshot === lastSavedRef.current) {
+                return;
+            }
+
+            void saveNote(
+                note.id,
+                latestSnapshot,
+                buildPayload(latestRef.current),
+            );
+        }, 700);
+
+        return () => {
+            if (saveTimerRef.current !== null) {
+                window.clearTimeout(saveTimerRef.current);
+                saveTimerRef.current = null;
+            }
+        };
+    }, [title, content, projectId, goalId, note.id, saveNote]);
+
+    useEffect(() => {
+        const handleKeyDown = (event: KeyboardEvent) => {
+            if (
+                (event.metaKey || event.ctrlKey) &&
+                event.key.toLowerCase() === 's'
+            ) {
+                event.preventDefault();
+                flushSave();
+            }
+        };
+
+        window.addEventListener('keydown', handleKeyDown);
+
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [flushSave]);
+
     const handleDelete = () => {
+        if (saveTimerRef.current !== null) {
+            window.clearTimeout(saveTimerRef.current);
+            saveTimerRef.current = null;
+        }
+
+        activeNoteIdRef.current = null;
+
         destroy(notes.destroy(note.id).url, {
-            onSuccess: () => {},
+            onFinish: () => setShowDeleteDialog(false),
         });
     };
 
     const breadcrumbs: BreadcrumbItem[] = [
         { title: 'Dashboard', href: '/dashboard' },
         { title: 'Notes', href: notes.index().url },
-        { title: note.title, href: notes.show(note.id).url },
+        { title: note.title || 'Untitled', href: notes.show(note.id).url },
     ];
 
-    (NotesShow as typeof NotesShow & { layout: { breadcrumbs: BreadcrumbItem[] } }).layout = {
+    (
+        NotesShow as typeof NotesShow & {
+            layout: { breadcrumbs: BreadcrumbItem[] };
+        }
+    ).layout = {
         breadcrumbs,
     };
 
+    const saveIndicator = (
+        <span className="text-body-small inline-flex items-center gap-1.5">
+            {saveStatus === 'saving' ? (
+                <>
+                    <Loader2 className="text-on-surface-variant size-3.5 animate-spin" />
+                    <span className="text-on-surface-variant">Saving…</span>
+                </>
+            ) : saveStatus === 'dirty' ? (
+                <span className="text-on-surface-variant">Unsaved changes</span>
+            ) : saveStatus === 'error' ? (
+                <>
+                    <TriangleAlert className="text-error size-3.5" />
+                    <span className="text-error">Could not save</span>
+                </>
+            ) : (
+                <>
+                    <Check className="text-primary size-3.5" />
+                    <span className="text-on-surface-variant">Saved</span>
+                </>
+            )}
+        </span>
+    );
+
     return (
         <>
-            <Head title={note.title} />
-            <div className="space-y-6">
-                <div className="flex items-center justify-between">
-                    <div>
-                        <h1 className="text-headline-small text-on-surface">{note.title}</h1>
-                        <p className="mt-1 text-sm text-on-surface-variant text-on-surface-variant">
-                            {(note.project ? (
-                                <>
-                                    <Link
-                                        href={projects.show(note.project!.id).url}
-                                        className="text-primary hover:underline text-primary"
-                                    >
-                                        {note.project!.title}
-                                    </Link>{' '}
-                                    ·
-                                </>
-                            ) : null)}
-                            {(note.goal ? (
-                                <>
-                                    <Link
-                                        href={goals.show(note.goal!.id).url}
-                                        className="text-secondary hover:underline text-secondary"
-                                    >
-                                        {note.goal!.title}
-                                    </Link>{' '}
-                                    ·
-                                </>
-                            ) : null)}
-                            Created by {note.user.name} · {new Date(note.created_at).toLocaleDateString()}
-                        </p>
-                    </div>
+            <Head title={note.title || 'Untitled'} />
+            <div className="bg-surface flex h-[calc(100dvh-4rem)] flex-col">
+                <div className="border-outline-variant flex items-center justify-between gap-3 border-b px-4 py-3 sm:px-6">
                     <div className="flex items-center gap-2">
                         <Button
-                            variant="outline"
+                            variant="text"
+                            size="sm"
                             as={Link}
-                            href={notes.edit(note.id).url}
+                            href={notes.index().url}
+                            onClick={() => flushSave()}
+                            className="-ml-2"
                         >
-                            <Edit className="size-4" />
-                            Edit
+                            <ArrowLeft className="size-4" />
+                            All notes
                         </Button>
+                        <span className="text-body-small text-on-surface-variant hidden items-center gap-1.5 sm:inline-flex">
+                            <Clock className="size-3.5" />
+                            Edited {formatNoteDate(updatedAt)}
+                        </span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                        {saveIndicator}
                         <Button
                             variant="ghost"
+                            size="icon"
                             onClick={() => setShowDeleteDialog(true)}
+                            aria-label="Delete note"
                         >
                             <Trash2 className="size-4" />
                         </Button>
                     </div>
                 </div>
 
-                <div className="space-y-6">
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Content</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <MarkdownContent content={note.content} />
-                        </CardContent>
-                    </Card>
+                <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-8 sm:py-8">
+                    <div className="mx-auto flex min-h-full max-w-3xl flex-col">
+                        <input
+                            ref={titleInputRef}
+                            value={title}
+                            onChange={(event) => setTitle(event.target.value)}
+                            placeholder="Untitled"
+                            maxLength={100}
+                            aria-label="Note title"
+                            className="text-headline-large text-on-surface placeholder:text-on-surface-variant/40 w-full bg-transparent font-semibold outline-none"
+                        />
+                        {fieldErrors.title ? (
+                            <p className="text-body-small text-error mt-1">
+                                {fieldErrors.title}
+                            </p>
+                        ) : null}
 
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Info</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <dl className="space-y-4 text-sm">
-                                <div className="flex justify-between">
-                                    <dt className="text-on-surface-variant text-on-surface-variant">Created</dt>
-                                    <dd className="font-medium">{new Date(note.created_at).toLocaleDateString()}</dd>
-                                </div>
-                                <div className="flex justify-between">
-                                    <dt className="text-on-surface-variant text-on-surface-variant">Updated</dt>
-                                    <dd className="font-medium">{new Date(note.updated_at).toLocaleDateString()}</dd>
-                                </div>
-                                <div className="flex justify-between">
-                                    <dt className="text-on-surface-variant text-on-surface-variant">Author</dt>
-                                    <dd className="font-medium">{note.user.name}</dd>
-                                </div>
-                            </dl>
-                        </CardContent>
-                    </Card>
+                        <div className="mt-4 flex flex-wrap items-center gap-2">
+                            <select
+                                value={projectId}
+                                onChange={(event) =>
+                                    setProjectId(event.target.value)
+                                }
+                                aria-label="Link to project"
+                                className="border-outline-variant bg-surface-container-low text-body-small text-on-surface-variant hover:border-outline focus:border-primary rounded-full border px-3 py-1 transition-colors outline-none"
+                            >
+                                <option value="">No project</option>
+                                {projects.map((project) => (
+                                    <option key={project.id} value={project.id}>
+                                        {project.title}
+                                    </option>
+                                ))}
+                            </select>
+                            <select
+                                value={goalId}
+                                onChange={(event) =>
+                                    setGoalId(event.target.value)
+                                }
+                                aria-label="Link to goal"
+                                className="border-outline-variant bg-surface-container-low text-body-small text-on-surface-variant hover:border-outline focus:border-primary rounded-full border px-3 py-1 transition-colors outline-none"
+                            >
+                                <option value="">No goal</option>
+                                {goals.map((goal) => (
+                                    <option key={goal.id} value={goal.id}>
+                                        {goal.title}
+                                    </option>
+                                ))}
+                            </select>
+                            <span className="text-body-small text-on-surface-variant/80">
+                                Created {formatNoteDate(note.created_at)}
+                                {note.user ? ` · ${note.user.name}` : ''}
+                            </span>
+                        </div>
+
+                        <div className="mt-5 flex-1">
+                            <MarkdownEditor
+                                id={`note-content-${note.id}`}
+                                variant="plain"
+                                value={content}
+                                onChange={setContent}
+                                error={fieldErrors.content}
+                                placeholder="Start writing…"
+                                height={360}
+                            />
+                        </div>
+                    </div>
                 </div>
-
-                <ConfirmDialog
-                    isOpen={showDeleteDialog}
-                    onClose={() => setShowDeleteDialog(false)}
-                    onConfirm={handleDelete}
-                    title="Delete Note"
-                    description="Are you sure you want to delete this note? This action cannot be undone."
-                    confirmText="Delete"
-                    variant="destructive"
-                    isLoading={processing}
-                />
             </div>
+
+            <ConfirmDialog
+                isOpen={showDeleteDialog}
+                onClose={() => setShowDeleteDialog(false)}
+                onConfirm={handleDelete}
+                title="Delete Note"
+                description="Are you sure you want to delete this note? This action cannot be undone."
+                confirmText="Delete"
+                variant="destructive"
+                isLoading={deleting}
+            />
         </>
     );
 }

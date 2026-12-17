@@ -2,7 +2,6 @@
 
 import { Link } from '@inertiajs/react';
 import { Calendar, Clock, Plus, Target } from 'lucide-react';
-import notes from '@/routes/notes';
 import resources from '@/routes/resources';
 import projects from '@/routes/projects';
 import { Badge } from '@/components/ui/badge';
@@ -14,6 +13,7 @@ import {
     type ProjectSummary,
 } from '@/components/projects/project-layout';
 import { NewTodoButton } from '@/components/todos/todo-drawer';
+import { NewNoteButton } from '@/components/notes/new-note-button';
 import type { BreadcrumbItem } from '@/types/navigation';
 
 interface Props {
@@ -129,16 +129,11 @@ export default function ProjectsShow({ project }: Props) {
                             <CardTitle>Quick Actions</CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-3">
-                            <Button
-                                as={Link}
-                                href={notes.create.url({
-                                    query: { project_id: project.id },
-                                })}
+                            <NewNoteButton
+                                projectId={project.id}
+                                label="Add Note"
                                 className="w-full justify-start"
-                            >
-                                <Plus className="size-4" />
-                                Add Note
-                            </Button>
+                            />
                             <Button
                                 variant="outline"
                                 as={Link}

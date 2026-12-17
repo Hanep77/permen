@@ -1,10 +1,7 @@
-"use client";
+'use client';
 
-import { Link } from '@inertiajs/react';
-import { Plus } from 'lucide-react';
-import notes from '@/routes/notes';
 import goals from '@/routes/goals';
-import { Button } from '@/components/ui/button';
+import notes from '@/routes/notes';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
 import {
@@ -15,6 +12,7 @@ import {
     type Paginated,
 } from '@/components/crud';
 import { GoalLayout, type GoalSummary } from '@/components/goals/goal-layout';
+import { NewNoteButton } from '@/components/notes/new-note-button';
 import type { BreadcrumbItem } from '@/types/navigation';
 
 interface Note {
@@ -29,10 +27,6 @@ interface Props {
 }
 
 export default function GoalNotes({ goal, notes: notesData }: Props) {
-    const createHref = notes.create.url({
-        query: { goal_id: goal.id },
-    });
-
     const breadcrumbs: BreadcrumbItem[] = [
         { title: 'Dashboard', href: '/dashboard' },
         { title: 'Goals', href: goals.index().url },
@@ -53,10 +47,7 @@ export default function GoalNotes({ goal, notes: notesData }: Props) {
             <Card>
                 <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-4">
                     <CardTitle>Notes</CardTitle>
-                    <Button as={Link} href={createHref}>
-                        <Plus className="size-4" />
-                        Add Note
-                    </Button>
+                    <NewNoteButton goalId={goal.id} label="Add Note" />
                 </CardHeader>
                 <CardContent>
                     {notesData.data.length === 0 ? (
