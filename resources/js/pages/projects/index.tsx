@@ -1,5 +1,6 @@
 'use client';
 
+import { Link } from '@inertiajs/react';
 import { useState } from 'react';
 import projects from '@/routes/projects';
 import goals from '@/routes/goals';
@@ -108,12 +109,14 @@ export default function ProjectsIndex({
         >
             <CrudList>
                 {projectsData.data.map((project) => (
-                    <CrudListItem
-                        key={project.id}
-                        href={projects.show(project.id).url}
-                    >
+                    <CrudListItem key={project.id}>
                         <div className="flex items-center gap-2">
-                            <ItemTitle>{project.title}</ItemTitle>
+                            <Link
+                                href={projects.show(project.id).url}
+                                className="focus-visible:ring-primary min-w-0 rounded-xs hover:underline focus-visible:ring-2 focus-visible:outline-none"
+                            >
+                                <ItemTitle>{project.title}</ItemTitle>
+                            </Link>
                             {project.goal && (
                                 <RelatedLink
                                     href={goals.show(project.goal.id).url}

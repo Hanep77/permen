@@ -1,5 +1,6 @@
 'use client';
 
+import { Link } from '@inertiajs/react';
 import { useState } from 'react';
 import opportunities from '@/routes/opportunities';
 import goals from '@/routes/goals';
@@ -132,12 +133,14 @@ export default function OpportunitiesIndex({
         >
             <CrudList>
                 {opportunitiesData.data.map((opp) => (
-                    <CrudListItem
-                        key={opp.id}
-                        href={opportunities.show(opp.id).url}
-                    >
+                    <CrudListItem key={opp.id}>
                         <div className="flex items-center gap-2">
-                            <ItemTitle>{opp.title}</ItemTitle>
+                            <Link
+                                href={opportunities.show(opp.id).url}
+                                className="focus-visible:ring-primary min-w-0 rounded-xs hover:underline focus-visible:ring-2 focus-visible:outline-none"
+                            >
+                                <ItemTitle>{opp.title}</ItemTitle>
+                            </Link>
                             {opp.goal && (
                                 <RelatedLink href={goals.show(opp.goal.id).url}>
                                     {opp.goal.title}

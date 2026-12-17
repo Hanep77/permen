@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import { Link } from '@inertiajs/react';
 import { Badge, type BadgeProps } from '@/components/ui/badge';
@@ -16,37 +16,56 @@ export function StatusBadge({
     variants: Record<string, BadgeVariant>;
     fallback?: BadgeVariant;
 }) {
-    return <Badge variant={variants[value] ?? fallback}>{formatLabel(value)}</Badge>;
+    return (
+        <Badge variant={variants[value] ?? fallback}>
+            {formatLabel(value)}
+        </Badge>
+    );
 }
 
 export function CrudList({ children }: { children: React.ReactNode }) {
     return (
-        <div className="divide-y divide-outline-variant overflow-hidden rounded-md bg-surface">
+        <div className="divide-outline-variant bg-surface divide-y overflow-hidden rounded-md">
             {children}
         </div>
     );
 }
 
-export function CrudListItem({ href, children }: { href: string; children: React.ReactNode }) {
+export function CrudListItem({
+    href,
+    children,
+}: {
+    href?: string;
+    children: React.ReactNode;
+}) {
+    const className = cn(
+        'hover:bg-on-surface/5 focus:bg-on-surface/8 flex items-center justify-between gap-4 px-4 py-3 transition-colors sm:px-6',
+    );
+
+    if (!href) {
+        return (
+            <div className={className}>
+                <div className="min-w-0 flex-1">{children}</div>
+            </div>
+        );
+    }
+
     return (
-        <Link
-            href={href}
-            className={cn(
-                'flex items-center justify-between gap-4 px-4 py-3 transition-colors hover:bg-on-surface/5 focus:bg-on-surface/8 sm:px-6',
-            )}
-        >
+        <Link href={href} className={className}>
             <div className="min-w-0 flex-1">{children}</div>
         </Link>
     );
 }
 
 export function ItemTitle({ children }: { children: React.ReactNode }) {
-    return <h3 className="truncate text-body-large text-on-surface">{children}</h3>;
+    return (
+        <h3 className="text-body-large text-on-surface truncate">{children}</h3>
+    );
 }
 
 export function ItemDescription({ children }: { children: React.ReactNode }) {
     return (
-        <p className="mt-0.5 line-clamp-1 text-body-medium text-on-surface-variant">
+        <p className="text-body-medium text-on-surface-variant mt-0.5 line-clamp-1">
             {children}
         </p>
     );
@@ -54,7 +73,7 @@ export function ItemDescription({ children }: { children: React.ReactNode }) {
 
 export function ItemMeta({ children }: { children: React.ReactNode }) {
     return (
-        <div className="mt-1.5 flex flex-wrap items-center gap-2 text-body-small text-on-surface-variant">
+        <div className="text-body-small text-on-surface-variant mt-1.5 flex flex-wrap items-center gap-2">
             {children}
         </div>
     );
@@ -85,7 +104,7 @@ export function RelatedLink({
                 onClick?.(e);
             }}
             className={cn(
-                'rounded-xs px-1 text-body-small font-medium',
+                'text-body-small rounded-xs px-1 font-medium',
                 relatedTones[tone],
             )}
         >

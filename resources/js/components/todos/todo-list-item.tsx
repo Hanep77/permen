@@ -256,7 +256,7 @@ export function TodoListItem({
                 onStatusChange={setStatus}
             />
 
-            <Link href={todos.show(todo.id).url} className="min-w-0 flex-1">
+            <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
                     <h3
                         className={cn(
@@ -265,7 +265,12 @@ export function TodoListItem({
                                 'text-on-surface-variant decoration-outline line-through',
                         )}
                     >
-                        {todo.title}
+                        <Link
+                            href={todos.show(todo.id).url}
+                            className="focus-visible:ring-primary rounded-xs hover:underline focus-visible:ring-2 focus-visible:outline-none"
+                        >
+                            {todo.title}
+                        </Link>
                     </h3>
                     {status === 'in_progress' || status === 'cancelled' ? (
                         <StatusBadge
@@ -306,9 +311,13 @@ export function TodoListItem({
                         )}
                     </div>
                 ) : null}
-            </Link>
+            </div>
 
-            <div className="flex shrink-0 items-center gap-1">
+            <Link
+                href={todos.show(todo.id).url}
+                aria-label={`Open ${todo.title}`}
+                className="focus-visible:ring-primary flex shrink-0 items-center gap-1 rounded-xs focus-visible:ring-2 focus-visible:outline-none"
+            >
                 <span
                     className={cn(
                         'text-body-small inline-flex items-center gap-1 whitespace-nowrap',
@@ -322,7 +331,7 @@ export function TodoListItem({
                     {due.label}
                 </span>
                 <ChevronRight className="text-on-surface-variant size-5 opacity-30 transition-opacity group-hover:opacity-100 sm:opacity-0" />
-            </div>
+            </Link>
         </li>
     );
 }

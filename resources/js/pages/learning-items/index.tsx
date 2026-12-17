@@ -1,5 +1,6 @@
 'use client';
 
+import { Link } from '@inertiajs/react';
 import { useState } from 'react';
 import learningItems from '@/routes/learning-items';
 import goals from '@/routes/goals';
@@ -125,10 +126,7 @@ export default function LearningItemsIndex({
         >
             <CrudList>
                 {learningItemsData.data.map((item) => (
-                    <CrudListItem
-                        key={item.id}
-                        href={learningItems.show(item.id).url}
-                    >
+                    <CrudListItem key={item.id}>
                         <div className="flex flex-1 items-center justify-between gap-3">
                             <div className="flex min-w-0 flex-1 items-center gap-3">
                                 <div className="bg-primary-container bg-primary-container/30 flex h-10 w-10 items-center justify-center rounded-md">
@@ -136,7 +134,14 @@ export default function LearningItemsIndex({
                                 </div>
                                 <div className="min-w-0">
                                     <div className="flex items-center gap-2">
-                                        <ItemTitle>{item.title}</ItemTitle>
+                                        <Link
+                                            href={
+                                                learningItems.show(item.id).url
+                                            }
+                                            className="focus-visible:ring-primary min-w-0 rounded-xs hover:underline focus-visible:ring-2 focus-visible:outline-none"
+                                        >
+                                            <ItemTitle>{item.title}</ItemTitle>
+                                        </Link>
                                         {item.goal && (
                                             <RelatedLink
                                                 href={

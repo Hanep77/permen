@@ -126,12 +126,14 @@ export default function ResourcesIndex({
                         key={resource.id}
                         className="border-outline-variant hover:bg-on-surface/5 border-outline-variant hover:bg-on-surface/8 flex items-center justify-between gap-2 rounded-md border p-4 transition-colors"
                     >
-                        <Link
-                            href={resources.show(resource.id).url}
-                            className="min-w-0 flex-1"
-                        >
+                        <div className="min-w-0 flex-1">
                             <div className="flex flex-wrap items-center gap-2">
-                                <ItemTitle>{resource.title}</ItemTitle>
+                                <Link
+                                    href={resources.show(resource.id).url}
+                                    className="focus-visible:ring-primary min-w-0 rounded-xs hover:underline focus-visible:ring-2 focus-visible:outline-none"
+                                >
+                                    <ItemTitle>{resource.title}</ItemTitle>
+                                </Link>
                                 <Badge variant="outline" className="text-xs">
                                     {formatLabel(resource.type)}
                                 </Badge>
@@ -169,7 +171,7 @@ export default function ResourcesIndex({
                             <ItemDescription>
                                 {stripMarkdown(resource.description)}
                             </ItemDescription>
-                        </Link>
+                        </div>
                         <Button
                             variant="ghost"
                             size="icon"
