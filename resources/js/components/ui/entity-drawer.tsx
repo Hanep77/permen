@@ -18,6 +18,7 @@ interface EntityDrawerProps {
     onClose: () => void;
     title: string;
     description?: string;
+    loadOptions?: boolean;
     children: (props: EntityDrawerRenderProps) => ReactNode;
 }
 
@@ -26,9 +27,10 @@ export function EntityDrawer({
     onClose,
     title,
     description,
+    loadOptions = true,
     children,
 }: EntityDrawerProps) {
-    const { options, loading, error } = useLookupOptions(open);
+    const { options, loading, error } = useLookupOptions(open && loadOptions);
     const [dirty, setDirty] = useState(false);
 
     useEffect(() => {

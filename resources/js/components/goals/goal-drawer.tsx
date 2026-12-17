@@ -19,6 +19,7 @@ export function GoalDrawer({
             onClose={onClose}
             title="New Goal"
             description="Create a goal without leaving this page."
+            loadOptions={false}
         >
             {({ requestClose, onDirtyChange, onSuccess }) => (
                 <GoalForm
