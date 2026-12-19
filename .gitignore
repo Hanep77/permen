@@ -11,6 +11,8 @@
 /resources/js/routes
 /resources/js/wayfinder
 /vendor
+/build
+/nativephp/binaries
 .DS_Store
 .env
 .env.backup
