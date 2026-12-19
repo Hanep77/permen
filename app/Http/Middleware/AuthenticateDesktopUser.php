@@ -30,8 +30,7 @@ class AuthenticateDesktopUser
                 'email' => 'local@permen.app',
                 'password' => Str::password(32),
             ]);
-            $user->email_verified_at = now();
-            $user->save();
+            $user->forceFill(['email_verified_at' => now()])->save();
         }
 
         if ($user->email_verified_at === null) {
