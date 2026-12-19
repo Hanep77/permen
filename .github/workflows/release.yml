@@ -8,6 +8,9 @@ on:
 permissions:
   contents: read
 
+env:
+  APP_NAME: PERMEN
+
 jobs:
   build-linux:
     runs-on: ubuntu-latest
