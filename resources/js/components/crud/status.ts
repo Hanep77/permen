@@ -67,6 +67,11 @@ const questionDifficultyVariants: Record<string, BadgeVariant> = {
     hard: 'destructive',
 };
 
+const inboxItemStatusVariants: Record<string, BadgeVariant> = {
+    unread: 'warning',
+    processed: 'success',
+};
+
 export const statusVariants = {
     project: commonProjectStatusVariants,
     goal: commonProjectStatusVariants,
@@ -77,6 +82,7 @@ export const statusVariants = {
     mood: journalMoodVariants,
     transaction: transactionTypeVariants,
     difficulty: questionDifficultyVariants,
+    inbox: inboxItemStatusVariants,
 };
 
 export const statusOptions: FilterOption[] = [
@@ -170,4 +176,10 @@ export const transactionTypeOptions: FilterOption[] = [
     { value: '', label: 'All Types' },
     { value: 'income', label: 'Income' },
     { value: 'expense', label: 'Expense' },
+];
+
+export const inboxStatusOptions: FilterOption[] = [
+    { value: 'all', label: 'All Captures' },
+    { value: 'unread', label: 'Unread' },
+    { value: 'processed', label: 'Processed' },
 ];

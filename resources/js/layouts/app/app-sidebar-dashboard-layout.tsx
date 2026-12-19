@@ -32,6 +32,7 @@ import AppLogo from '@/components/app-logo';
 import { dashboard, logout } from '@/routes';
 import { edit as editProfile } from '@/routes/profile';
 import calendar from '@/routes/calendar';
+import inbox from '@/routes/inbox';
 import goals from '@/routes/goals';
 import projects from '@/routes/projects';
 import opportunities from '@/routes/opportunities';
@@ -99,7 +100,7 @@ const navigation: Navigation = [
         items: [
             { title: 'Dashboard', href: dashboard(), icon: LayoutDashboard },
             { title: 'Calendar', href: calendar.index(), icon: CalendarDays },
-            { title: 'Inbox', href: '#', icon: Mail },
+            { title: 'Inbox', href: inbox.index(), icon: Mail },
         ],
     },
     {
@@ -170,8 +171,10 @@ export default function AppSidebarDashboardLayout({
     const page = usePage<{
         auth: { user: { name: string } };
         notifications: NotificationsPayload | null;
+        inbox: { unread_count: number } | null;
     }>();
     const notifications = page.props.notifications;
+    const inboxState = page.props.inbox;
     const isFullBleed = page.component === 'notes/show';
 
     const handleSearch = (event: React.FormEvent) => {
@@ -280,11 +283,15 @@ export default function AppSidebarDashboardLayout({
                                     page.url,
                                 );
                                 const isDisabled = item.href == '#';
+                                const unreadInboxCount =
+                                    item.title === 'Inbox'
+                                        ? (inboxState?.unread_count ?? 0)
+                                        : 0;
                                 return (
                                     <Link
                                         key={item.title}
                                         href={item.href}
-                                        className={`text-label-large flex h-14 items-center gap-3 rounded-full px-4 transition-colors ${
+                                        className={`text-label-large relative flex h-14 items-center gap-3 rounded-full px-4 transition-colors ${
                                             isSidebarCollapsed
                                                 ? 'justify-center'
                                                 : 'justify-start'
@@ -308,10 +315,27 @@ export default function AppSidebarDashboardLayout({
                                             />
                                         )}
                                         {!isSidebarCollapsed && (
-                                            <span className="truncate">
-                                                {item.title}
-                                            </span>
+                                            <>
+                                                <span className="min-w-0 flex-1 truncate">
+                                                    {item.title}
+                                                </span>
+                                                {unreadInboxCount > 0 ? (
+                                                    <span className="bg-error text-on-error flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 text-[11px] font-medium">
+                                                        {unreadInboxCount > 99
+                                                            ? '99+'
+                                                            : unreadInboxCount}
+                                                    </span>
+                                                ) : null}
+                                            </>
                                         )}
+                                        {isSidebarCollapsed &&
+                                        unreadInboxCount > 0 ? (
+                                            <span className="bg-error text-on-error absolute top-1.5 right-1.5 flex size-4 items-center justify-center rounded-full text-[9px] font-medium">
+                                                {unreadInboxCount > 9
+                                                    ? '9+'
+                                                    : unreadInboxCount}
+                                            </span>
+                                        ) : null}
                                     </Link>
                                 );
                             })}

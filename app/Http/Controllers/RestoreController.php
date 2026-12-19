@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Event;
 use App\Models\Goal;
 use App\Models\Habit;
+use App\Models\InboxItem;
 use App\Models\JournalEntry;
 use App\Models\LearningItem;
 use App\Models\Note;
@@ -45,6 +46,7 @@ class RestoreController extends Controller
         'questions' => ['class' => Question::class, 'label' => 'Question'],
         'transactions' => ['class' => Transaction::class, 'label' => 'Transaction'],
         'people' => ['class' => Person::class, 'label' => 'Person'],
+        'inbox-items' => ['class' => InboxItem::class, 'label' => 'Inbox item'],
     ];
 
     public function __invoke(Request $request, string $resource, int $id): RedirectResponse

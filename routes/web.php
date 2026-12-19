@@ -6,6 +6,9 @@ use App\Http\Controllers\EventController;
 use App\Http\Controllers\GoalController;
 use App\Http\Controllers\HabitCheckInController;
 use App\Http\Controllers\HabitController;
+use App\Http\Controllers\InboxController;
+use App\Http\Controllers\InboxItemController;
+use App\Http\Controllers\InboxReportStateController;
 use App\Http\Controllers\JournalEntryController;
 use App\Http\Controllers\LearningItemController;
 use App\Http\Controllers\NoteController;
@@ -31,6 +34,15 @@ Route::redirect('/', '/dashboard')->name('home');
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
     Route::get('calendar', CalendarController::class)->name('calendar.index');
+    Route::get('inbox', InboxController::class)->name('inbox.index');
+    Route::post('inbox/reports/state', InboxReportStateController::class)->name('inbox.reports.state');
+    Route::resource('inbox/items', InboxItemController::class)
+        ->names('inbox.items')
+        ->parameters(['items' => 'inboxItem'])
+        ->except(['index']);
+    Route::post('inbox/items/{inboxItem}/process', [InboxItemController::class, 'process'])->name('inbox.items.process');
+    Route::post('inbox/items/{inboxItem}/reopen', [InboxItemController::class, 'reopen'])->name('inbox.items.reopen');
+    Route::post('inbox/items/{inboxItem}/convert', [InboxItemController::class, 'convert'])->name('inbox.items.convert');
     Route::get('search', SearchController::class)->name('search.index');
     Route::get('options', OptionsController::class)->name('options');
     Route::post('notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.read-all');

@@ -2,6 +2,10 @@
 
 namespace App\Http\Middleware;
 
+use App\Actions\Inbox\GetInboxReportKeys;
+use App\Enums\InboxItemStatus;
+use App\Models\InboxItem;
+use App\Models\InboxReportState;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -85,6 +89,32 @@ class HandleInertiaRequests extends Middleware
                             'created_at' => $notification->created_at?->toIso8601String(),
                         ])
                         ->all(),
+                ];
+            },
+            'inbox' => function () use ($request): ?array {
+                $user = $request->user();
+
+                if ($user === null) {
+                    return null;
+                }
+
+                $reportKeys = app(GetInboxReportKeys::class)->handle($user);
+                $states = InboxReportState::where('user_id', $user->id)
+                    ->whereIn('report_key', $reportKeys)
+                    ->get()
+                    ->keyBy('report_key');
+                $unreadReports = collect($reportKeys)->filter(function (string $key) use ($states): bool {
+                    $state = $states->get($key);
+
+                    return $state === null
+                        || ($state->read_at === null && $state->archived_at === null);
+                })->count();
+                $unreadItems = InboxItem::where('user_id', $user->id)
+                    ->where('status', InboxItemStatus::Unread->value)
+                    ->count();
+
+                return [
+                    'unread_count' => $unreadReports + $unreadItems,
                 ];
             },
         ];
