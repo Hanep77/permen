@@ -18,6 +18,7 @@ interface CrudIndexLayoutProps {
     emptyActionLabel: string;
     emptyActionOnClick?: () => void;
     isEmpty: boolean;
+    beforeCard?: React.ReactNode;
     filterBar: React.ReactNode;
     paginationLinks: PaginationLink[];
     drawers?: React.ReactNode;
@@ -35,6 +36,7 @@ export function CrudIndexLayout({
     emptyActionLabel,
     emptyActionOnClick,
     isEmpty,
+    beforeCard,
     filterBar,
     paginationLinks,
     drawers,
@@ -51,6 +53,7 @@ export function CrudIndexLayout({
                     createLabel={createLabel}
                     createAction={createAction}
                 />
+                {beforeCard}
                 <Card>
                     <CardHeader className="pb-3">{filterBar}</CardHeader>
                     <CardContent className="pt-0">

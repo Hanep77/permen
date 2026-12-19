@@ -9,10 +9,14 @@ use App\Models\JournalEntry;
 use App\Models\LearningItem;
 use App\Models\Note;
 use App\Models\Opportunity;
+use App\Models\Person;
 use App\Models\Project;
+use App\Models\Question;
+use App\Models\QuestionBank;
 use App\Models\Resource;
 use App\Models\Schedule;
 use App\Models\Todo;
+use App\Models\Transaction;
 use App\Policies\EventPolicy;
 use App\Policies\GoalPolicy;
 use App\Policies\HabitPolicy;
@@ -20,10 +24,14 @@ use App\Policies\JournalEntryPolicy;
 use App\Policies\LearningItemPolicy;
 use App\Policies\NotePolicy;
 use App\Policies\OpportunityPolicy;
+use App\Policies\PersonPolicy;
 use App\Policies\ProjectPolicy;
+use App\Policies\QuestionBankPolicy;
+use App\Policies\QuestionPolicy;
 use App\Policies\ResourcePolicy;
 use App\Policies\SchedulePolicy;
 use App\Policies\TodoPolicy;
+use App\Policies\TransactionPolicy;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -63,6 +71,10 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Event::class, EventPolicy::class);
         Gate::policy(JournalEntry::class, JournalEntryPolicy::class);
         Gate::policy(Habit::class, HabitPolicy::class);
+        Gate::policy(QuestionBank::class, QuestionBankPolicy::class);
+        Gate::policy(Question::class, QuestionPolicy::class);
+        Gate::policy(Transaction::class, TransactionPolicy::class);
+        Gate::policy(Person::class, PersonPolicy::class);
     }
 
     /**

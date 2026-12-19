@@ -12,7 +12,10 @@ use App\Http\Controllers\NoteController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OpportunityController;
 use App\Http\Controllers\OptionsController;
+use App\Http\Controllers\PersonController;
 use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\QuestionBankController;
+use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\QuickAddTodoController;
 use App\Http\Controllers\ResourceController;
 use App\Http\Controllers\RestoreController;
@@ -20,6 +23,7 @@ use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\ScheduleExceptionController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\TodoController;
+use App\Http\Controllers\TransactionController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard')->name('home');
@@ -68,6 +72,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::resource('journal', JournalEntryController::class);
     Route::post('habits/{habit}/check-ins', HabitCheckInController::class)->name('habits.check-ins');
     Route::resource('habits', HabitController::class);
+
+    Route::resource('question-banks', QuestionBankController::class)->names('question-banks');
+    Route::resource('question-banks.questions', QuestionController::class)
+        ->only(['store', 'update', 'destroy'])
+        ->names('question-banks.questions');
+
+    Route::resource('transactions', TransactionController::class);
+    Route::resource('people', PersonController::class);
 });
 
 require __DIR__.'/settings.php';

@@ -9,10 +9,13 @@ use App\Models\JournalEntry;
 use App\Models\LearningItem;
 use App\Models\Note;
 use App\Models\Opportunity;
+use App\Models\Person;
 use App\Models\Project;
+use App\Models\QuestionBank;
 use App\Models\Resource;
 use App\Models\Schedule;
 use App\Models\Todo;
+use App\Models\Transaction;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -196,6 +199,57 @@ class SearchController extends Controller
                         ]
                     ),
                 ],
+                [
+                    'key' => 'question_banks',
+                    'label' => 'Question Banks',
+                    'items' => $this->mapResults(
+                        QuestionBank::where('user_id', $userId)
+                            ->where(fn (Builder $q) => $q->where('title', 'like', $term)->orWhere('description', 'like', $term))
+                            ->latest()
+                            ->limit(5)
+                            ->get(),
+                        fn (QuestionBank $questionBank): array => [
+                            'excerpt' => $this->snippet($questionBank->description),
+                            'meta' => null,
+                        ]
+                    ),
+                ],
+                [
+                    'key' => 'transactions',
+                    'label' => 'Finance',
+                    'items' => $this->mapResults(
+                        Transaction::where('user_id', $userId)
+                            ->where(fn (Builder $q) => $q->where('title', 'like', $term)->orWhere('category', 'like', $term)->orWhere('notes', 'like', $term))
+                            ->latest()
+                            ->limit(5)
+                            ->get(),
+                        fn (Transaction $transaction): array => [
+                            'excerpt' => $this->snippet($transaction->notes),
+                            'meta' => $transaction->type->label(),
+                        ]
+                    ),
+                ],
+                [
+                    'key' => 'people',
+                    'label' => 'People',
+                    'items' => $this->mapResults(
+                        Person::where('user_id', $userId)
+                            ->where(fn (Builder $q) => $q->where('name', 'like', $term)
+                                ->orWhere('relationship', 'like', $term)
+                                ->orWhere('email', 'like', $term)
+                                ->orWhere('phone', 'like', $term)
+                                ->orWhere('notes', 'like', $term)
+                                ->orWhereHas('contacts', fn (Builder $contacts) => $contacts->where('label', 'like', $term)->orWhere('value', 'like', $term)))
+                            ->latest()
+                            ->limit(5)
+                            ->get(),
+                        fn (Person $person): array => [
+                            'excerpt' => $this->snippet($person->notes),
+                            'meta' => $person->relationship,
+                        ],
+                        fn (Person $person): string => $person->name,
+                    ),
+                ],
             ];
         }
 
@@ -208,16 +262,17 @@ class SearchController extends Controller
     /**
      * @param  iterable<int, mixed>  $models
      * @param  callable(mixed): array{excerpt: string, meta: string|null}  $presenter
+     * @param  (callable(mixed): string)|null  $titleResolver
      * @return list<array{id: int, title: string, excerpt: string, meta: string|null}>
      */
-    private function mapResults(iterable $models, callable $presenter): array
+    private function mapResults(iterable $models, callable $presenter, ?callable $titleResolver = null): array
     {
         $results = [];
 
         foreach ($models as $model) {
             $results[] = [
                 'id' => $model->id,
-                'title' => $model->title,
+                'title' => $titleResolver !== null ? $titleResolver($model) : $model->title,
                 ...$presenter($model),
             ];
         }

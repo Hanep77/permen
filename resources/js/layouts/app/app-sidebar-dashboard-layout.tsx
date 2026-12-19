@@ -43,6 +43,9 @@ import schedules from '@/routes/schedules';
 import events from '@/routes/events';
 import habits from '@/routes/habits';
 import journal from '@/routes/journal';
+import questionBanks from '@/routes/question-banks';
+import transactions from '@/routes/transactions';
+import people from '@/routes/people';
 import search from '@/routes/search';
 import notificationsRoute from '@/routes/notifications';
 import type { AppLayoutProps, Navigation } from '@/types';
@@ -118,14 +121,18 @@ const navigation: Navigation = [
                 href: learningItems.index(),
                 icon: BookOpen,
             },
-            { title: 'Question Banks', href: '#', icon: FileQuestion },
+            {
+                title: 'Question Banks',
+                href: questionBanks.index(),
+                icon: FileQuestion,
+            },
         ],
     },
     {
         section_title: 'Life',
         items: [
-            { title: 'Finance', href: '#', icon: Wallet },
-            { title: 'People', href: '#', icon: Users },
+            { title: 'Finance', href: transactions.index(), icon: Wallet },
+            { title: 'People', href: people.index(), icon: Users },
             {
                 title: 'Opportunities',
                 href: opportunities.index(),

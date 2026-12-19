@@ -9,10 +9,15 @@ use App\Models\JournalEntry;
 use App\Models\LearningItem;
 use App\Models\Note;
 use App\Models\Opportunity;
+use App\Models\Person;
 use App\Models\Project;
+use App\Models\Question;
+use App\Models\QuestionBank;
 use App\Models\Resource;
 use App\Models\Schedule;
 use App\Models\Todo;
+use App\Models\Transaction;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -36,6 +41,10 @@ class RestoreController extends Controller
         'events' => ['class' => Event::class, 'label' => 'Event'],
         'journal' => ['class' => JournalEntry::class, 'label' => 'Journal entry'],
         'habits' => ['class' => Habit::class, 'label' => 'Habit'],
+        'question-banks' => ['class' => QuestionBank::class, 'label' => 'Question bank'],
+        'questions' => ['class' => Question::class, 'label' => 'Question'],
+        'transactions' => ['class' => Transaction::class, 'label' => 'Transaction'],
+        'people' => ['class' => Person::class, 'label' => 'Person'],
     ];
 
     public function __invoke(Request $request, string $resource, int $id): RedirectResponse
@@ -43,9 +52,18 @@ class RestoreController extends Controller
         $config = $this->resources[$resource] ?? abort(404);
         $modelClass = $config['class'];
 
-        $model = $modelClass::withTrashed()
-            ->where('user_id', $request->user()->id)
-            ->findOrFail($id);
+        if ($modelClass === Question::class) {
+            $model = Question::withTrashed()
+                ->whereHas(
+                    'questionBank',
+                    fn (Builder $query) => $query->where('user_id', $request->user()->id),
+                )
+                ->findOrFail($id);
+        } else {
+            $model = $modelClass::withTrashed()
+                ->where('user_id', $request->user()->id)
+                ->findOrFail($id);
+        }
 
         Gate::authorize('delete', $model);
 

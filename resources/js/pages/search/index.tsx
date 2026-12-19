@@ -14,6 +14,9 @@ import schedules from '@/routes/schedules';
 import events from '@/routes/events';
 import habits from '@/routes/habits';
 import journal from '@/routes/journal';
+import questionBanks from '@/routes/question-banks';
+import transactions from '@/routes/transactions';
+import people from '@/routes/people';
 import search from '@/routes/search';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -52,6 +55,9 @@ const showUrl: Record<string, (id: number) => string> = {
     events: (id) => events.show(id).url,
     journal_entries: (id) => journal.show(id).url,
     habits: (id) => habits.show(id).url,
+    question_banks: (id) => questionBanks.show(id).url,
+    transactions: (id) => transactions.show(id).url,
+    people: (id) => people.show(id).url,
 };
 
 export default function SearchIndex({ query, groups }: Props) {
@@ -97,7 +103,8 @@ export default function SearchIndex({ query, groups }: Props) {
                     <p className="text-body-medium text-on-surface-variant mt-1">
                         Find goals, projects, todos, learning items, notes,
                         resources, opportunities, schedules, events, journal
-                        entries and habits.
+                        entries, habits, question banks, transactions and
+                        people.
                     </p>
                 </div>
 

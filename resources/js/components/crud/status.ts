@@ -56,6 +56,17 @@ const journalMoodVariants: Record<string, BadgeVariant> = {
     bad: 'destructive',
 };
 
+const transactionTypeVariants: Record<string, BadgeVariant> = {
+    income: 'success',
+    expense: 'destructive',
+};
+
+const questionDifficultyVariants: Record<string, BadgeVariant> = {
+    easy: 'success',
+    medium: 'warning',
+    hard: 'destructive',
+};
+
 export const statusVariants = {
     project: commonProjectStatusVariants,
     goal: commonProjectStatusVariants,
@@ -64,6 +75,8 @@ export const statusVariants = {
     priority: priorityVariants,
     habit: habitStatusVariants,
     mood: journalMoodVariants,
+    transaction: transactionTypeVariants,
+    difficulty: questionDifficultyVariants,
 };
 
 export const statusOptions: FilterOption[] = [
@@ -151,4 +164,10 @@ export const habitFrequencyOptions: FilterOption[] = [
     { value: '', label: 'All Frequencies' },
     { value: 'daily', label: 'Daily' },
     { value: 'weekly', label: 'Weekly' },
+];
+
+export const transactionTypeOptions: FilterOption[] = [
+    { value: '', label: 'All Types' },
+    { value: 'income', label: 'Income' },
+    { value: 'expense', label: 'Expense' },
 ];
