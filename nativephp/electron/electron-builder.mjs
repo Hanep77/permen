@@ -135,10 +135,14 @@ export default {
         createDesktopShortcut: 'always',
         deleteAppDataOnUninstall: deleteAppDataOnUninstall,
     },
-    protocols: {
-        name: deepLinkProtocol,
-        schemes: [deepLinkProtocol],
-    },
+    ...(deepLinkProtocol
+        ? {
+              protocols: {
+                  name: deepLinkProtocol,
+                  schemes: [deepLinkProtocol],
+              },
+          }
+        : {}),
     mac: {
         entitlementsInherit: 'build/entitlements.mac.plist',
         artifactName: appName + '-${version}-${arch}.${ext}',
