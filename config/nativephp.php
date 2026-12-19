@@ -70,6 +70,8 @@ return [
      * You may use wildcards to match multiple keys.
      */
     'cleanup_env_keys' => [
+        'APP_ENV',
+        'APP_DEBUG',
         'DB_*',
         'AWS_*',
         'AZURE_*',
@@ -93,11 +95,34 @@ return [
      * You may use glob / wildcard patterns here.
      */
     'cleanup_exclude_files' => [
+        '.agents',
+        '.claude',
+        '.codex',
+        '.editorconfig',
+        '.env.example',
+        '.gitattributes',
+        '.github',
+        '.gitignore',
+        '.mcp.json',
+        '.npmrc',
+        '.phpunit.cache',
+        'AGENTS.md',
+        'CLAUDE.md',
+        'boost.json',
         'build',
-        'temp',
+        'components.json',
         'content',
         'node_modules',
+        'opencode.json',
+        'phpstan.neon',
+        'phpunit.xml',
+        'pint.json',
+        'public/fonts-manifest.dev.json',
         'public/hot',
+        'storage/inertia-devtools',
+        'storage/pail',
+        'temp',
+        'tests',
         '*/tests',
     ],
 

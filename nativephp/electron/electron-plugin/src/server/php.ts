@@ -366,14 +366,13 @@ function getDefaultEnvironmentVariables(secret?: string, apiPort?: number): Envi
         variables.NATIVEPHP_EVENTS_SIGNED = '1';
     }
 
-    // Only add cache paths if in production mode
-    if (runningSecureBuild()) {
-        variables.APP_SERVICES_CACHE = join(bootstrapCache, 'services.php'); // Should be present and writable
-        variables.APP_PACKAGES_CACHE = join(bootstrapCache, 'packages.php'); // Should be present and writable
+    // Keep Laravel's caches in the writable user-data directory in production
+    if (process.env.NODE_ENV !== 'development') {
+        variables.APP_SERVICES_CACHE = join(bootstrapCache, 'services.php');
+        variables.APP_PACKAGES_CACHE = join(bootstrapCache, 'packages.php');
         variables.APP_CONFIG_CACHE = join(bootstrapCache, 'config.php');
         variables.APP_ROUTES_CACHE = join(bootstrapCache, 'routes-v7.php');
         variables.APP_EVENTS_CACHE = join(bootstrapCache, 'events.php');
-        // variables.VIEW_COMPILED_PATH; // TODO: keep those in the phar file if we can.
     }
 
     return variables;
