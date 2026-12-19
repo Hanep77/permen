@@ -170,6 +170,7 @@ export default function AppSidebarDashboardLayout({
     const shouldBlurAfterBack = useRef(false);
     const page = usePage<{
         auth: { user: { name: string } };
+        desktop: boolean;
         notifications: NotificationsPayload | null;
         inbox: { unread_count: number } | null;
     }>();
@@ -343,25 +344,27 @@ export default function AppSidebarDashboardLayout({
                     ))}
                 </nav>
 
-                <div className="p-3">
-                    <Link
-                        href={logout()}
-                        method="post"
-                        as="button"
-                        className={`text-label-large text-on-surface-variant hover:bg-on-surface/8 flex h-14 w-full items-center gap-3 rounded-full px-4 transition-colors ${
-                            isSidebarCollapsed
-                                ? 'justify-center'
-                                : 'justify-start'
-                        }`}
-                        title={isSidebarCollapsed ? 'Log out' : undefined}
-                    >
-                        <LogOut
-                            className="size-6 shrink-0"
-                            aria-hidden="true"
-                        />
-                        {!isSidebarCollapsed && <span>Log out</span>}
-                    </Link>
-                </div>
+                {!page.props.desktop && (
+                    <div className="p-3">
+                        <Link
+                            href={logout()}
+                            method="post"
+                            as="button"
+                            className={`text-label-large text-on-surface-variant hover:bg-on-surface/8 flex h-14 w-full items-center gap-3 rounded-full px-4 transition-colors ${
+                                isSidebarCollapsed
+                                    ? 'justify-center'
+                                    : 'justify-start'
+                            }`}
+                            title={isSidebarCollapsed ? 'Log out' : undefined}
+                        >
+                            <LogOut
+                                className="size-6 shrink-0"
+                                aria-hidden="true"
+                            />
+                            {!isSidebarCollapsed && <span>Log out</span>}
+                        </Link>
+                    </div>
+                )}
             </aside>
 
             <div

@@ -63,6 +63,7 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'name' => config('app.name'),
+            'desktop' => (bool) config('nativephp-internal.running'),
             'auth' => [
                 'user' => $request->user(),
             ],
