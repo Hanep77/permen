@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
 import { Head, Link, useForm } from '@inertiajs/react';
-import { Edit, Trash2, Calendar, Clock, Target, Flag, FileText } from 'lucide-react';
-import todos from '@/routes/todos'
-import projects from '@/routes/projects'
+import { Edit, Trash2, Calendar, Clock } from 'lucide-react';
+import todos from '@/routes/todos';
+import projects from '@/routes/projects';
 import goals from '@/routes/goals';
 import learningItems from '@/routes/learning-items';
 import { Button } from '@/components/ui/button';
@@ -52,18 +52,25 @@ export default function TodosShow({ todo }: Props) {
 
     const getStatusVariant = (status: string) => {
         switch (status) {
-            case 'in_progress': return 'default';
-            case 'completed': return 'success';
-            case 'cancelled': return 'destructive';
-            default: return 'secondary';
+            case 'in_progress':
+                return 'default';
+            case 'completed':
+                return 'success';
+            case 'cancelled':
+                return 'destructive';
+            default:
+                return 'secondary';
         }
     };
 
     const getPriorityVariant = (priority: string) => {
         switch (priority) {
-            case 'high': return 'destructive';
-            case 'medium': return 'warning';
-            default: return 'secondary';
+            case 'high':
+                return 'destructive';
+            case 'medium':
+                return 'warning';
+            default:
+                return 'secondary';
         }
     };
 
@@ -73,7 +80,11 @@ export default function TodosShow({ todo }: Props) {
         { title: todo.title, href: todos.show(todo.id).url },
     ];
 
-    (TodosShow as typeof TodosShow & { layout: { breadcrumbs: BreadcrumbItem[] } }).layout = {
+    (
+        TodosShow as typeof TodosShow & {
+            layout: { breadcrumbs: BreadcrumbItem[] };
+        }
+    ).layout = {
         breadcrumbs,
     };
 
@@ -83,42 +94,51 @@ export default function TodosShow({ todo }: Props) {
             <div className="space-y-6">
                 <div className="flex items-center justify-between">
                     <div>
-                        <h1 className="text-headline-small text-on-surface">{todo.title}</h1>
-                        <p className="mt-1 text-sm text-on-surface-variant text-on-surface-variant">
-                            {(todo.project ? (
+                        <h1 className="text-headline-small text-on-surface">
+                            {todo.title}
+                        </h1>
+                        <p className="text-on-surface-variant text-on-surface-variant mt-1 text-sm">
+                            {todo.project ? (
                                 <>
                                     <Link
-                                        href={projects.show(todo.project!.id).url}
-                                        className="text-primary hover:underline text-primary"
+                                        href={
+                                            projects.show(todo.project!.id).url
+                                        }
+                                        className="text-primary text-primary hover:underline"
                                     >
                                         {todo.project!.title}
                                     </Link>{' '}
                                     ·
                                 </>
-                            ) : null)}
-                            {(todo.goal ? (
+                            ) : null}
+                            {todo.goal ? (
                                 <>
                                     <Link
                                         href={goals.show(todo.goal!.id).url}
-                                        className="text-secondary hover:underline text-secondary"
+                                        className="text-secondary text-secondary hover:underline"
                                     >
                                         {todo.goal!.title}
                                     </Link>{' '}
                                     ·
                                 </>
-                            ) : null)}
-                            {(todo.learning_item ? (
+                            ) : null}
+                            {todo.learning_item ? (
                                 <>
                                     <Link
-                                        href={learningItems.show(todo.learning_item!.id).url}
-                                        className="text-tertiary hover:underline text-tertiary"
+                                        href={
+                                            learningItems.show(
+                                                todo.learning_item!.id,
+                                            ).url
+                                        }
+                                        className="text-tertiary text-tertiary hover:underline"
                                     >
                                         {todo.learning_item!.title}
                                     </Link>{' '}
                                     ·
                                 </>
-                            ) : null)}
-                            Created by {todo.user.name} · {new Date(todo.created_at).toLocaleDateString()}
+                            ) : null}
+                            Created by {todo.user.name} ·{' '}
+                            {new Date(todo.created_at).toLocaleDateString()}
                         </p>
                     </div>
                     <div className="flex items-center gap-2">
@@ -140,7 +160,7 @@ export default function TodosShow({ todo }: Props) {
                 </div>
 
                 <div className="grid gap-6 lg:grid-cols-3">
-                    <div className="lg:col-span-2 space-y-6">
+                    <div className="space-y-6 lg:col-span-2">
                         <Card>
                             <CardHeader>
                                 <CardTitle>Description</CardTitle>
@@ -159,7 +179,9 @@ export default function TodosShow({ todo }: Props) {
                             <CardContent>
                                 <div className="space-y-4">
                                     <div className="flex items-center justify-between">
-                                        <span className="text-sm text-on-surface-variant text-on-surface-variant">Current Status</span>
+                                        <span className="text-on-surface-variant text-on-surface-variant text-sm">
+                                            Current Status
+                                        </span>
                                         <span className="flex items-center gap-2">
                                             <TodoStatusToggle
                                                 todoId={todo.id}
@@ -167,30 +189,56 @@ export default function TodosShow({ todo }: Props) {
                                                 onStatusChange={setStatus}
                                                 size="sm"
                                             />
-                                            <Badge variant={getStatusVariant(status)} className="text-base px-3 py-1">
-                                                {status.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                                            <Badge
+                                                variant={getStatusVariant(
+                                                    status,
+                                                )}
+                                                className="px-3 py-1 text-base"
+                                            >
+                                                {status
+                                                    .replace('_', ' ')
+                                                    .replace(/\b\w/g, (l) =>
+                                                        l.toUpperCase(),
+                                                    )}
                                             </Badge>
                                         </span>
                                     </div>
                                     <div className="flex items-center justify-between">
-                                        <span className="text-sm text-on-surface-variant text-on-surface-variant">Priority</span>
-                                        <Badge variant={getPriorityVariant(todo.priority)}>
-                                            {todo.priority.charAt(0).toUpperCase() + todo.priority.slice(1)}
+                                        <span className="text-on-surface-variant text-on-surface-variant text-sm">
+                                            Priority
+                                        </span>
+                                        <Badge
+                                            variant={getPriorityVariant(
+                                                todo.priority,
+                                            )}
+                                        >
+                                            {todo.priority
+                                                .charAt(0)
+                                                .toUpperCase() +
+                                                todo.priority.slice(1)}
                                         </Badge>
                                     </div>
                                     <div className="flex items-center justify-between">
-                                        <span className="text-sm text-on-surface-variant text-on-surface-variant">Due Date</span>
+                                        <span className="text-on-surface-variant text-on-surface-variant text-sm">
+                                            Due Date
+                                        </span>
                                         <span className="text-sm font-medium">
-                                            <Calendar className="size-4 inline mr-1" />
-                                            {new Date(todo.due_date).toLocaleDateString()}
+                                            <Calendar className="mr-1 inline size-4" />
+                                            {new Date(
+                                                todo.due_date,
+                                            ).toLocaleDateString()}
                                         </span>
                                     </div>
                                     {todo.completed_at && (
                                         <div className="flex items-center justify-between">
-                                            <span className="text-sm text-on-surface-variant text-on-surface-variant">Completed At</span>
+                                            <span className="text-on-surface-variant text-on-surface-variant text-sm">
+                                                Completed At
+                                            </span>
                                             <span className="text-sm font-medium">
-                                                <Clock className="size-4 inline mr-1" />
-                                                {new Date(todo.completed_at).toLocaleDateString()}
+                                                <Clock className="mr-1 inline size-4" />
+                                                {new Date(
+                                                    todo.completed_at,
+                                                ).toLocaleDateString()}
                                             </span>
                                         </div>
                                     )}

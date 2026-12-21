@@ -3,7 +3,10 @@
 namespace App\Models;
 
 use App\Concerns\CascadesSoftDeletes;
+use Carbon\CarbonInterface;
+use Database\Factories\EventFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -22,6 +25,8 @@ use Illuminate\Support\Carbon;
  * @property bool $all_day
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property CarbonInterface|null $deleted_at
+ * @property string|null $deleted_batch
  * @property-read User $user
  *
  * @method static \Database\Factories\EventFactory factory($count = null, $state = [])
@@ -30,6 +35,7 @@ use Illuminate\Support\Carbon;
 #[Fillable(['user_id', 'title', 'description', 'location', 'url', 'starts_at', 'ends_at', 'all_day'])]
 class Event extends Model
 {
+    /** @use HasFactory<EventFactory> */
     use CascadesSoftDeletes, HasFactory, SoftDeletes;
 
     protected function casts(): array
@@ -41,12 +47,19 @@ class Event extends Model
         ];
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    public function scopeUpcoming($query)
+    /**
+     * @param  Builder<Event>  $query
+     * @return Builder<Event>
+     */
+    public function scopeUpcoming(Builder $query): Builder
     {
         $now = now();
 
@@ -61,7 +74,11 @@ class Event extends Model
         });
     }
 
-    public function scopePast($query)
+    /**
+     * @param  Builder<Event>  $query
+     * @return Builder<Event>
+     */
+    public function scopePast(Builder $query): Builder
     {
         $now = now();
 

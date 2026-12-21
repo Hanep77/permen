@@ -4,6 +4,8 @@ namespace App\Models;
 
 use App\Concerns\CascadesSoftDeletes;
 use App\Enums\ResourceType;
+use Carbon\CarbonInterface;
+use Database\Factories\ResourceFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -23,6 +25,8 @@ use Illuminate\Support\Carbon;
  * @property ResourceType $type
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property CarbonInterface|null $deleted_at
+ * @property string|null $deleted_batch
  * @property-read User $user
  * @property-read Project|null $project
  * @property-read Goal|null $goal
@@ -37,6 +41,7 @@ use Illuminate\Support\Carbon;
 #[Fillable(['user_id', 'project_id', 'goal_id', 'learning_item_id', 'title', 'description', 'url', 'type'])]
 class Resource extends Model
 {
+    /** @use HasFactory<ResourceFactory> */
     use CascadesSoftDeletes, HasFactory, SoftDeletes;
 
     protected function casts(): array
@@ -46,21 +51,33 @@ class Resource extends Model
         ];
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * @return BelongsTo<Project, $this>
+     */
     public function project(): BelongsTo
     {
         return $this->belongsTo(Project::class);
     }
 
+    /**
+     * @return BelongsTo<Goal, $this>
+     */
     public function goal(): BelongsTo
     {
         return $this->belongsTo(Goal::class);
     }
 
+    /**
+     * @return BelongsTo<LearningItem, $this>
+     */
     public function learningItem(): BelongsTo
     {
         return $this->belongsTo(LearningItem::class);

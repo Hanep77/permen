@@ -6,7 +6,9 @@ use App\Concerns\CascadesSoftDeletes;
 use App\Enums\HabitFrequency;
 use App\Enums\HabitStatus;
 use Carbon\CarbonInterface;
+use Database\Factories\HabitFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -25,6 +27,8 @@ use Illuminate\Support\Carbon;
  * @property Carbon $start_date
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property CarbonInterface|null $deleted_at
+ * @property string|null $deleted_batch
  * @property-read User $user
  * @property-read Collection<int, HabitCheckIn> $checkIns
  *
@@ -35,6 +39,7 @@ use Illuminate\Support\Carbon;
 #[Fillable(['user_id', 'title', 'description', 'frequency', 'status', 'start_date'])]
 class Habit extends Model
 {
+    /** @use HasFactory<HabitFactory> */
     use CascadesSoftDeletes, HasFactory, SoftDeletes;
 
     /**
@@ -51,17 +56,27 @@ class Habit extends Model
         ];
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * @return HasMany<HabitCheckIn, $this>
+     */
     public function checkIns(): HasMany
     {
         return $this->hasMany(HabitCheckIn::class);
     }
 
-    public function scopeActive($query)
+    /**
+     * @param  Builder<Habit>  $query
+     * @return Builder<Habit>
+     */
+    public function scopeActive(Builder $query): Builder
     {
         return $query->where('status', HabitStatus::Active);
     }
@@ -175,12 +190,13 @@ class Habit extends Model
             ? $this->checkIns
             : $this->checkIns()->get();
 
-        return $this->checkInDatesCache = $checkIns
-            ->map(fn (HabitCheckIn $checkIn): string => $checkIn->date->toDateString())
-            ->unique()
-            ->sort()
-            ->values()
-            ->all();
+        return $this->checkInDatesCache = array_values(
+            $checkIns
+                ->map(fn (HabitCheckIn $checkIn): string => $checkIn->date->toDateString())
+                ->unique()
+                ->sort()
+                ->all(),
+        );
     }
 
     /**
@@ -203,11 +219,12 @@ class Habit extends Model
      */
     private function weekStarts(): array
     {
-        return collect($this->checkInDates())
-            ->map(fn (string $date): string => Carbon::parse($date)->startOfWeek()->toDateString())
-            ->unique()
-            ->values()
-            ->all();
+        return array_values(
+            collect($this->checkInDates())
+                ->map(fn (string $date): string => Carbon::parse($date)->startOfWeek()->toDateString())
+                ->unique()
+                ->all(),
+        );
     }
 
     private function normalizeDate(CarbonInterface|string $date): string

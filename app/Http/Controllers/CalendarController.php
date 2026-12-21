@@ -24,7 +24,7 @@ class CalendarController extends Controller
         if (preg_match('/^[1-9]\d{3}-(0[1-9]|1[0-2])$/', $monthInput) === 1) {
             $parsed = Carbon::createFromFormat('!Y-m', $monthInput);
 
-            if ($parsed !== false) {
+            if ($parsed !== null) {
                 $month = $parsed->startOfMonth();
             }
         }

@@ -11,10 +11,10 @@ export default function Welcome() {
     return (
         <>
             <Head title="Welcome" />
-            <div className="flex min-h-screen flex-col bg-surface text-on-surface">
+            <div className="bg-surface text-on-surface flex min-h-screen flex-col">
                 {/* M3 top app bar */}
-                <header className="flex h-16 items-center gap-2 bg-surface-container px-4 lg:px-8">
-                    <span className="flex size-10 items-center justify-center rounded-md bg-primary-container text-label-large text-on-primary-container">
+                <header className="bg-surface-container flex h-16 items-center gap-2 px-4 lg:px-8">
+                    <span className="bg-primary-container text-label-large text-on-primary-container flex size-10 items-center justify-center rounded-md">
                         P
                     </span>
                     <span className="text-title-large">Permen</span>
@@ -26,7 +26,11 @@ export default function Welcome() {
                             </Button>
                         ) : (
                             <>
-                                <Button as={Link} href={login().url} variant="text">
+                                <Button
+                                    as={Link}
+                                    href={login().url}
+                                    variant="text"
+                                >
                                     Log in
                                 </Button>
                                 <Button as={Link} href={register().url}>
@@ -39,12 +43,12 @@ export default function Welcome() {
 
                 <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col justify-center gap-6 p-6 lg:p-10">
                     {/* M3 hero */}
-                    <section className="rounded-lg bg-primary-container p-8 text-on-primary-container sm:p-12">
+                    <section className="bg-primary-container text-on-primary-container rounded-lg p-8 sm:p-12">
                         <p className="text-label-large">PERSONAL MANAGEMENT</p>
-                        <h1 className="mt-2 text-display-small">
+                        <h1 className="text-display-small mt-2">
                             Let&apos;s get started
                         </h1>
-                        <p className="mt-3 max-w-xl text-body-large text-on-primary-container/90">
+                        <p className="text-body-large text-on-primary-container/90 mt-3 max-w-xl">
                             Laravel has an incredibly rich ecosystem. We suggest
                             starting with the following.
                         </p>
@@ -53,7 +57,7 @@ export default function Welcome() {
                                 href="https://cloud.laravel.com"
                                 target="_blank"
                                 rel="noreferrer"
-                                className="inline-flex h-14 items-center gap-2 rounded-md bg-primary px-8 text-label-large text-on-primary transition hover:elevation-1"
+                                className="bg-primary text-label-large text-on-primary hover:elevation-1 inline-flex h-14 items-center gap-2 rounded-md px-8 transition"
                             >
                                 <Rocket className="size-5" />
                                 Deploy now
@@ -62,7 +66,7 @@ export default function Welcome() {
                                 href="https://laravel.com/docs"
                                 target="_blank"
                                 rel="noreferrer"
-                                className="inline-flex h-14 items-center gap-2 rounded-full border border-outline px-6 text-label-large text-primary transition hover:bg-primary/8"
+                                className="border-outline text-label-large text-primary hover:bg-primary/8 inline-flex h-14 items-center gap-2 rounded-full border px-6 transition"
                             >
                                 <BookOpen className="size-5" />
                                 Documentation
@@ -73,20 +77,20 @@ export default function Welcome() {
                     <section className="grid gap-4 md:grid-cols-2">
                         <Card variant="filled">
                             <CardContent className="p-6 pt-6">
-                                <span className="flex size-12 items-center justify-center rounded-full bg-secondary-container text-on-secondary-container">
+                                <span className="bg-secondary-container text-on-secondary-container flex size-12 items-center justify-center rounded-full">
                                     <BookOpen className="size-6" />
                                 </span>
-                                <h2 className="mt-4 text-title-large">
+                                <h2 className="text-title-large mt-4">
                                     Read the documentation
                                 </h2>
-                                <p className="mt-1 text-body-medium text-on-surface-variant">
+                                <p className="text-body-medium text-on-surface-variant mt-1">
                                     Everything you need to build with Laravel.
                                 </p>
                                 <a
                                     href="https://laravel.com/docs"
                                     target="_blank"
                                     rel="noreferrer"
-                                    className="mt-4 inline-flex items-center gap-2 text-label-large text-primary hover:underline"
+                                    className="text-label-large text-primary mt-4 inline-flex items-center gap-2 hover:underline"
                                 >
                                     Open docs <ArrowRight className="size-4" />
                                 </a>
@@ -94,22 +98,23 @@ export default function Welcome() {
                         </Card>
                         <Card variant="filled">
                             <CardContent className="p-6 pt-6">
-                                <span className="flex size-12 items-center justify-center rounded-full bg-tertiary-container text-on-tertiary-container">
+                                <span className="bg-tertiary-container text-on-tertiary-container flex size-12 items-center justify-center rounded-full">
                                     <Video className="size-6" />
                                 </span>
-                                <h2 className="mt-4 text-title-large">
+                                <h2 className="text-title-large mt-4">
                                     Watch video tutorials
                                 </h2>
-                                <p className="mt-1 text-body-medium text-on-surface-variant">
+                                <p className="text-body-medium text-on-surface-variant mt-1">
                                     Learn step by step at Laracasts.
                                 </p>
                                 <a
                                     href="https://laracasts.com"
                                     target="_blank"
                                     rel="noreferrer"
-                                    className="mt-4 inline-flex items-center gap-2 text-label-large text-primary hover:underline"
+                                    className="text-label-large text-primary mt-4 inline-flex items-center gap-2 hover:underline"
                                 >
-                                    Visit Laracasts <ArrowRight className="size-4" />
+                                    Visit Laracasts{' '}
+                                    <ArrowRight className="size-4" />
                                 </a>
                             </CardContent>
                         </Card>

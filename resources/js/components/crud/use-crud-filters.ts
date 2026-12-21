@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import { useEffect, useRef, useState } from 'react';
 import { router } from '@inertiajs/react';
@@ -15,7 +15,10 @@ function isEmptyFilters(values: StringFilters): boolean {
     return Object.values(values).every((v) => v === '' || v === undefined);
 }
 
-function readSavedFilters<T extends StringFilters>(storageKey: string, initial: T): T {
+function readSavedFilters<T extends StringFilters>(
+    storageKey: string,
+    initial: T,
+): T {
     if (typeof window === 'undefined') {
         return initial;
     }

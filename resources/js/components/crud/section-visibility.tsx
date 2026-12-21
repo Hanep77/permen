@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import { useEffect, useRef, useState } from 'react';
 import { SlidersHorizontal } from 'lucide-react';
@@ -24,16 +24,22 @@ function readHiddenIds(storageKey: string, sectionIds: string[]): string[] {
             return [];
         }
         return parsed.filter(
-            (id): id is string => typeof id === 'string' && sectionIds.includes(id),
+            (id): id is string =>
+                typeof id === 'string' && sectionIds.includes(id),
         );
     } catch {
         return [];
     }
 }
 
-export function useSectionVisibility(storageKey: string, sections: SectionOption[]) {
+export function useSectionVisibility(
+    storageKey: string,
+    sections: SectionOption[],
+) {
     const sectionIds = sections.map((s) => s.id);
-    const [hiddenIds, setHiddenIds] = useState<string[]>(() => readHiddenIds(storageKey, sectionIds));
+    const [hiddenIds, setHiddenIds] = useState<string[]>(() =>
+        readHiddenIds(storageKey, sectionIds),
+    );
 
     useEffect(() => {
         try {
@@ -46,7 +52,11 @@ export function useSectionVisibility(storageKey: string, sections: SectionOption
     return {
         isVisible: (id: string) => !hiddenIds.includes(id),
         toggle: (id: string) =>
-            setHiddenIds((prev) => (prev.includes(id) ? prev.filter((h) => h !== id) : [...prev, id])),
+            setHiddenIds((prev) =>
+                prev.includes(id)
+                    ? prev.filter((h) => h !== id)
+                    : [...prev, id],
+            ),
         showAll: () => setHiddenIds([]),
         hiddenCount: hiddenIds.length,
         allHidden: hiddenIds.length >= sections.length && sections.length > 0,
@@ -74,7 +84,10 @@ export function SectionVisibilityMenu({
             return;
         }
         const handlePointerDown = (e: MouseEvent) => {
-            if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+            if (
+                containerRef.current &&
+                !containerRef.current.contains(e.target as Node)
+            ) {
                 setOpen(false);
             }
         };
@@ -89,7 +102,7 @@ export function SectionVisibilityMenu({
             document.removeEventListener('mousedown', handlePointerDown);
             document.removeEventListener('keydown', handleKeyDown);
         };
-    }, [open ]);
+    }, [open]);
 
     return (
         <div ref={containerRef} className="relative">
@@ -105,7 +118,7 @@ export function SectionVisibilityMenu({
             >
                 <SlidersHorizontal className="size-5" />
                 {hiddenCount > 0 && (
-                    <span className="absolute -top-0.5 -right-0.5 flex size-4 items-center justify-center rounded-full bg-error text-[10px] font-semibold text-on-error">
+                    <span className="bg-error text-on-error absolute -top-0.5 -right-0.5 flex size-4 items-center justify-center rounded-full text-[10px] font-semibold">
                         {hiddenCount}
                     </span>
                 )}
@@ -115,9 +128,9 @@ export function SectionVisibilityMenu({
                 <div
                     role="menu"
                     aria-label="Visible sections"
-                    className="absolute top-full right-0 z-20 mt-2 w-56 rounded-md bg-surface-container-high p-2 shadow-[0_2px_6px_2px_rgb(0_0_0/0.15),0_1px_2px_rgb(0_0_0/0.3)]"
+                    className="bg-surface-container-high absolute top-full right-0 z-20 mt-2 w-56 rounded-md p-2 shadow-[0_2px_6px_2px_rgb(0_0_0/0.15),0_1px_2px_rgb(0_0_0/0.3)]"
                 >
-                    <p className="px-3 pt-1.5 pb-1 text-title-small text-on-surface-variant">
+                    <p className="text-title-small text-on-surface-variant px-3 pt-1.5 pb-1">
                         Sections
                     </p>
                     {sections.map((section) => {
@@ -128,7 +141,7 @@ export function SectionVisibilityMenu({
                                 role="menuitemcheckbox"
                                 aria-checked={checked}
                                 className={cn(
-                                    'flex cursor-pointer items-center gap-3 rounded-full px-3 py-2 text-body-large transition-colors',
+                                    'text-body-large flex cursor-pointer items-center gap-3 rounded-full px-3 py-2 transition-colors',
                                     'text-on-surface hover:bg-on-surface/8',
                                 )}
                             >
@@ -136,7 +149,7 @@ export function SectionVisibilityMenu({
                                     type="checkbox"
                                     checked={checked}
                                     onChange={() => onToggle(section.id)}
-                                    className="size-[18px] shrink-0 accent-primary"
+                                    className="accent-primary size-[18px] shrink-0"
                                 />
                                 {section.label}
                             </label>
@@ -149,7 +162,7 @@ export function SectionVisibilityMenu({
                                 onShowAll();
                                 setOpen(false);
                             }}
-                            className="mt-1 w-full rounded-full px-3 py-2 text-left text-label-large text-primary transition-colors hover:bg-primary/8"
+                            className="text-label-large text-primary hover:bg-primary/8 mt-1 w-full rounded-full px-3 py-2 text-left transition-colors"
                         >
                             Show all
                         </button>

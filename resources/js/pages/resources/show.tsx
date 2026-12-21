@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
 import { Head, Link, useForm } from '@inertiajs/react';
-import { Edit, Trash2, Globe, FileText, Calendar } from 'lucide-react';
-import resources from '@/routes/resources'
-import projects from '@/routes/projects'
+import { Edit, Trash2, Globe } from 'lucide-react';
+import resources from '@/routes/resources';
+import projects from '@/routes/projects';
 import goals from '@/routes/goals';
 import learningItems from '@/routes/learning-items';
 import { Button } from '@/components/ui/button';
@@ -52,7 +52,11 @@ export default function ResourcesShow({ resource }: Props) {
         { title: resource.title, href: resources.show(resource.id).url },
     ];
 
-    (ResourcesShow as typeof ResourcesShow & { layout: { breadcrumbs: BreadcrumbItem[] } }).layout = {
+    (
+        ResourcesShow as typeof ResourcesShow & {
+            layout: { breadcrumbs: BreadcrumbItem[] };
+        }
+    ).layout = {
         breadcrumbs,
     };
 
@@ -62,42 +66,52 @@ export default function ResourcesShow({ resource }: Props) {
             <div className="space-y-6">
                 <div className="flex items-center justify-between">
                     <div>
-                        <h1 className="text-headline-small text-on-surface">{resource.title}</h1>
-                        <p className="mt-1 text-sm text-on-surface-variant text-on-surface-variant">
-                            {(resource.project ? (
+                        <h1 className="text-headline-small text-on-surface">
+                            {resource.title}
+                        </h1>
+                        <p className="text-on-surface-variant text-on-surface-variant mt-1 text-sm">
+                            {resource.project ? (
                                 <>
                                     <Link
-                                        href={projects.show(resource.project!.id).url}
-                                        className="text-primary hover:underline text-primary"
+                                        href={
+                                            projects.show(resource.project!.id)
+                                                .url
+                                        }
+                                        className="text-primary text-primary hover:underline"
                                     >
                                         {resource.project!.title}
                                     </Link>{' '}
                                     ·
                                 </>
-                            ) : null)}
-                            {(resource.goal ? (
+                            ) : null}
+                            {resource.goal ? (
                                 <>
                                     <Link
                                         href={goals.show(resource.goal!.id).url}
-                                        className="text-secondary hover:underline text-secondary"
+                                        className="text-secondary text-secondary hover:underline"
                                     >
                                         {resource.goal!.title}
                                     </Link>{' '}
                                     ·
                                 </>
-                            ) : null)}
-                            {(resource.learning_item ? (
+                            ) : null}
+                            {resource.learning_item ? (
                                 <>
                                     <Link
-                                        href={learningItems.show(resource.learning_item!.id).url}
-                                        className="text-tertiary hover:underline text-tertiary"
+                                        href={
+                                            learningItems.show(
+                                                resource.learning_item!.id,
+                                            ).url
+                                        }
+                                        className="text-tertiary text-tertiary hover:underline"
                                     >
                                         {resource.learning_item!.title}
                                     </Link>{' '}
                                     ·
                                 </>
-                            ) : null)}
-                            Created by {resource.user.name} · {new Date(resource.created_at).toLocaleDateString()}
+                            ) : null}
+                            Created by {resource.user.name} ·{' '}
+                            {new Date(resource.created_at).toLocaleDateString()}
                         </p>
                     </div>
                     <div className="flex items-center gap-2">
@@ -124,7 +138,8 @@ export default function ResourcesShow({ resource }: Props) {
                             <div>
                                 <CardTitle>{resource.title}</CardTitle>
                                 <Badge variant="outline" className="mt-1">
-                                    {resource.type.charAt(0).toUpperCase() + resource.type.slice(1)}
+                                    {resource.type.charAt(0).toUpperCase() +
+                                        resource.type.slice(1)}
                                 </Badge>
                             </div>
                             <Button
@@ -134,14 +149,14 @@ export default function ResourcesShow({ resource }: Props) {
                                 target="_blank"
                                 rel="noopener noreferrer"
                             >
-                                <Globe className="size-4 mr-2" />
+                                <Globe className="mr-2 size-4" />
                                 Open Resource
                             </Button>
                         </CardHeader>
                         <CardContent>
                             <MarkdownContent content={resource.description} />
-                            <div className="mt-4 p-4 bg-surface rounded-md bg-surface-container-high">
-                                <p className="text-sm text-on-surface-variant text-on-surface-variant break-all">
+                            <div className="bg-surface bg-surface-container-high mt-4 rounded-md p-4">
+                                <p className="text-on-surface-variant text-on-surface-variant text-sm break-all">
                                     <strong>URL:</strong> {resource.url}
                                 </p>
                             </div>
@@ -155,16 +170,32 @@ export default function ResourcesShow({ resource }: Props) {
                         <CardContent>
                             <dl className="space-y-4 text-sm">
                                 <div className="flex justify-between">
-                                    <dt className="text-on-surface-variant text-on-surface-variant">Created</dt>
-                                    <dd className="font-medium">{new Date(resource.created_at).toLocaleDateString()}</dd>
+                                    <dt className="text-on-surface-variant text-on-surface-variant">
+                                        Created
+                                    </dt>
+                                    <dd className="font-medium">
+                                        {new Date(
+                                            resource.created_at,
+                                        ).toLocaleDateString()}
+                                    </dd>
                                 </div>
                                 <div className="flex justify-between">
-                                    <dt className="text-on-surface-variant text-on-surface-variant">Updated</dt>
-                                    <dd className="font-medium">{new Date(resource.updated_at).toLocaleDateString()}</dd>
+                                    <dt className="text-on-surface-variant text-on-surface-variant">
+                                        Updated
+                                    </dt>
+                                    <dd className="font-medium">
+                                        {new Date(
+                                            resource.updated_at,
+                                        ).toLocaleDateString()}
+                                    </dd>
                                 </div>
                                 <div className="flex justify-between">
-                                    <dt className="text-on-surface-variant text-on-surface-variant">Author</dt>
-                                    <dd className="font-medium">{resource.user.name}</dd>
+                                    <dt className="text-on-surface-variant text-on-surface-variant">
+                                        Author
+                                    </dt>
+                                    <dd className="font-medium">
+                                        {resource.user.name}
+                                    </dd>
                                 </div>
                             </dl>
                         </CardContent>

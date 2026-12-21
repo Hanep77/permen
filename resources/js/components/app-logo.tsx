@@ -9,12 +9,12 @@ export default function AppLogo() {
 
     return (
         <>
-            <div className="flex size-10 items-center justify-center rounded-md bg-primary-container text-on-primary-container">
+            <div className="bg-primary-container text-on-primary-container flex size-10 items-center justify-center rounded-md">
                 {/* <AppLogoIcon className="size-5 fill-current" /> */}
                 <User className="size-5" />
             </div>
             <div className="ml-1 grid flex-1 text-left">
-                <span className="truncate text-title-medium leading-tight text-on-surface">
+                <span className="text-title-medium text-on-surface truncate leading-tight">
                     PERMEN
                 </span>
             </div>

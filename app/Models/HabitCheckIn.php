@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Database\Factories\HabitCheckInFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -23,8 +24,12 @@ use Illuminate\Support\Carbon;
 #[Fillable(['habit_id', 'date'])]
 class HabitCheckIn extends Model
 {
+    /** @use HasFactory<HabitCheckInFactory> */
     use HasFactory;
 
+    /**
+     * @return Attribute<Carbon, Carbon|string>
+     */
     protected function date(): Attribute
     {
         return Attribute::make(
@@ -33,6 +38,9 @@ class HabitCheckIn extends Model
         );
     }
 
+    /**
+     * @return BelongsTo<Habit, $this>
+     */
     public function habit(): BelongsTo
     {
         return $this->belongsTo(Habit::class);

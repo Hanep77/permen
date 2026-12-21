@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Concerns\CascadesSoftDeletes;
 use App\Enums\InboxItemStatus;
+use Carbon\CarbonInterface;
 use Database\Factories\InboxItemFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -21,7 +22,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $processed_at
  * @property string|null $converted_to
  * @property int|null $converted_id
- * @property Carbon|null $deleted_at
+ * @property CarbonInterface|null $deleted_at
  * @property string|null $deleted_batch
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at

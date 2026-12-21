@@ -34,7 +34,7 @@ export default function ConfirmPassword() {
                                 data-test="confirm-password-button"
                             >
                                 {processing && (
-                                    <span className="size-4 animate-spin rounded-full border-2 border-on-primary/40 border-t-on-primary" />
+                                    <span className="border-on-primary/40 border-t-on-primary size-4 animate-spin rounded-full border-2" />
                                 )}
                                 Confirm password
                             </button>

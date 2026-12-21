@@ -6,8 +6,6 @@ import AppLayout from '@/layouts/app-layout';
 import AuthLayout from '@/layouts/auth-layout';
 import SettingsLayout from '@/layouts/settings/layout';
 
-const appName = import.meta.env.VITE_APP_NAME || 'Permen';
-
 function FlashToasts() {
     useFlashToast();
 
@@ -15,7 +13,7 @@ function FlashToasts() {
 }
 
 void createInertiaApp({
-    title: (title) => (title),
+    title: (title) => title,
     layout: (name) => {
         switch (true) {
             case name === 'welcome':

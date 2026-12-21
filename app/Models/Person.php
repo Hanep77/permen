@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Concerns\CascadesSoftDeletes;
+use Carbon\CarbonInterface;
 use Database\Factories\PersonFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
@@ -25,6 +26,8 @@ use Illuminate\Support\Carbon;
  * @property string|null $notes
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property CarbonInterface|null $deleted_at
+ * @property string|null $deleted_batch
  * @property-read User $user
  * @property-read Collection<int, PersonContact> $contacts
  *

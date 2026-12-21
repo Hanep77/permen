@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Database\Factories\ScheduleExceptionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -23,8 +24,12 @@ use Illuminate\Support\Carbon;
 #[Fillable(['schedule_id', 'date'])]
 class ScheduleException extends Model
 {
+    /** @use HasFactory<ScheduleExceptionFactory> */
     use HasFactory;
 
+    /**
+     * @return Attribute<Carbon, Carbon|string>
+     */
     protected function date(): Attribute
     {
         return Attribute::make(
@@ -33,6 +38,9 @@ class ScheduleException extends Model
         );
     }
 
+    /**
+     * @return BelongsTo<Schedule, $this>
+     */
     public function schedule(): BelongsTo
     {
         return $this->belongsTo(Schedule::class);

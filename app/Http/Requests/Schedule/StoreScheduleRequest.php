@@ -15,6 +15,9 @@ class StoreScheduleRequest extends FormRequest
         return true;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function rules(): array
     {
         return [
@@ -34,6 +37,9 @@ class StoreScheduleRequest extends FormRequest
         ];
     }
 
+    /**
+     * @return list<callable>
+     */
     public function after(): array
     {
         return [

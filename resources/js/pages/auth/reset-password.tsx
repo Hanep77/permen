@@ -84,7 +84,7 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
                             data-test="reset-password-button"
                         >
                             {processing && (
-                                <span className="size-4 animate-spin rounded-full border-2 border-on-primary/40 border-t-on-primary" />
+                                <span className="border-on-primary/40 border-t-on-primary size-4 animate-spin rounded-full border-2" />
                             )}
                             Reset password
                         </button>

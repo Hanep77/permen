@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Concerns\CascadesSoftDeletes;
 use App\Enums\ScheduleRecurrence;
 use Carbon\CarbonInterface;
+use Database\Factories\ScheduleFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -30,6 +31,8 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $recurrence_ends_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property CarbonInterface|null $deleted_at
+ * @property string|null $deleted_batch
  * @property-read User $user
  * @property-read Collection<int, ScheduleException> $exceptions
  *
@@ -52,6 +55,7 @@ use Illuminate\Support\Carbon;
 ])]
 class Schedule extends Model
 {
+    /** @use HasFactory<ScheduleFactory> */
     use CascadesSoftDeletes, HasFactory, SoftDeletes;
 
     protected function casts(): array
@@ -68,11 +72,17 @@ class Schedule extends Model
         ];
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * @return HasMany<ScheduleException, $this>
+     */
     public function exceptions(): HasMany
     {
         return $this->hasMany(ScheduleException::class);
@@ -117,8 +127,7 @@ class Schedule extends Model
         $occurrences = match ($this->recurrence) {
             ScheduleRecurrence::Daily => $this->dailyOccurrences($base, $start, $hardEnd, $interval),
             ScheduleRecurrence::Weekly => $this->weeklyOccurrences($base, $start, $hardEnd, $interval),
-            ScheduleRecurrence::Monthly => $this->monthlyOccurrences($base, $start, $hardEnd, $interval),
-            default => [],
+            default => $this->monthlyOccurrences($base, $start, $hardEnd, $interval),
         };
 
         return array_values(array_filter(

@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import { useState } from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
@@ -93,11 +93,13 @@ export function LearningItemLayout({
                         <h1 className="text-headline-small text-on-surface">
                             {learningItem.title}
                         </h1>
-                        <p className="mt-1 text-sm text-on-surface-variant">
+                        <p className="text-on-surface-variant mt-1 text-sm">
                             {learningItem.goal ? (
                                 <>
                                     <Link
-                                        href={goals.show(learningItem.goal.id).url}
+                                        href={
+                                            goals.show(learningItem.goal.id).url
+                                        }
                                         className="text-primary hover:underline"
                                     >
                                         {learningItem.goal.title}
@@ -130,7 +132,7 @@ export function LearningItemLayout({
                 </div>
 
                 <nav
-                    className="overflow-x-auto overflow-y-hidden border-b border-outline-variant"
+                    className="border-outline-variant overflow-x-auto overflow-y-hidden border-b"
                     aria-label="Learning item sections"
                 >
                     <div className="flex min-w-max gap-1">
@@ -143,17 +145,17 @@ export function LearningItemLayout({
                                     href={tabHref(tab.key, learningItem.id)}
                                     aria-current={isActive ? 'page' : undefined}
                                     className={cn(
-                                        '-mb-px inline-flex items-center gap-2 border-b-2 px-4 py-3 text-label-large transition-colors',
+                                        'text-label-large -mb-px inline-flex items-center gap-2 border-b-2 px-4 py-3 transition-colors',
                                         isActive
                                             ? 'border-primary text-primary'
-                                            : 'border-transparent text-on-surface-variant hover:border-outline-variant hover:text-on-surface',
+                                            : 'text-on-surface-variant hover:border-outline-variant hover:text-on-surface border-transparent',
                                     )}
                                 >
                                     {tab.label}
                                     {tab.count && (
                                         <span
                                             className={cn(
-                                                'min-w-5 rounded-full px-1.5 py-0.5 text-center text-label-small',
+                                                'text-label-small min-w-5 rounded-full px-1.5 py-0.5 text-center',
                                                 isActive
                                                     ? 'bg-primary-container text-on-primary-container'
                                                     : 'bg-surface-container-high text-on-surface-variant',

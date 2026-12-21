@@ -19,7 +19,9 @@ export default function Heading({
                 {title}
             </h2>
             {description && (
-                <p className="text-body-medium text-on-surface-variant">{description}</p>
+                <p className="text-body-medium text-on-surface-variant">
+                    {description}
+                </p>
             )}
         </header>
     );

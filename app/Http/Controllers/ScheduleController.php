@@ -123,7 +123,7 @@ class ScheduleController extends Controller
             ?? ScheduleRecurrence::None->value;
 
         $data['recurrence_interval'] = max(1, (int) ($data['recurrence_interval']
-            ?? $schedule?->recurrence_interval
+            ?? $schedule->recurrence_interval
             ?? 1));
 
         if ($recurrence === ScheduleRecurrence::None->value) {

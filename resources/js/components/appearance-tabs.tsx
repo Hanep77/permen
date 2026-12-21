@@ -20,7 +20,7 @@ export default function AppearanceToggleTab({
     return (
         <div
             className={cn(
-                'inline-flex gap-1 rounded-full bg-surface-container-highest p-1',
+                'bg-surface-container-highest inline-flex gap-1 rounded-full p-1',
                 className,
             )}
             {...props}
@@ -30,7 +30,7 @@ export default function AppearanceToggleTab({
                     key={value}
                     onClick={() => updateAppearance(value)}
                     className={cn(
-                        'flex items-center rounded-full px-4 py-2 text-label-large transition-colors',
+                        'text-label-large flex items-center rounded-full px-4 py-2 transition-colors',
                         appearance === value
                             ? 'bg-secondary-container text-on-secondary-container shadow-none'
                             : 'text-on-surface-variant hover:bg-on-surface/8',

@@ -16,6 +16,9 @@ class UpdateScheduleRequest extends FormRequest
         return true;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function rules(): array
     {
         return [
@@ -34,6 +37,9 @@ class UpdateScheduleRequest extends FormRequest
         ];
     }
 
+    /**
+     * @return list<callable>
+     */
     public function after(): array
     {
         return [

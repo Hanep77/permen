@@ -14,6 +14,9 @@ class UpdateEventRequest extends FormRequest
         return true;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function rules(): array
     {
         return [
@@ -27,6 +30,9 @@ class UpdateEventRequest extends FormRequest
         ];
     }
 
+    /**
+     * @return list<callable>
+     */
     public function after(): array
     {
         return [

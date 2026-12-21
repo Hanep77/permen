@@ -22,11 +22,11 @@ Download `PERMEN-<version>-setup.exe` and run the installer.
 
 ### Linux
 
-| Format | Use it on |
-| --- | --- |
-| `.rpm` | Fedora, RHEL, openSUSE |
-| `.deb` | Debian, Ubuntu, Linux Mint |
-| `.AppImage` | Any distribution |
+| Format      | Use it on                  |
+| ----------- | -------------------------- |
+| `.rpm`      | Fedora, RHEL, openSUSE     |
+| `.deb`      | Debian, Ubuntu, Linux Mint |
+| `.AppImage` | Any distribution           |
 
 ```bash
 # Fedora / RHEL

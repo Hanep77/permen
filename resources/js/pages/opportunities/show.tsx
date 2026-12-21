@@ -1,29 +1,13 @@
 'use client';
 
 import { Head, Link, useForm } from '@inertiajs/react';
-import {
-    Edit,
-    Trash2,
-    Calendar,
-    Clock,
-    Target,
-    DollarSign,
-    Flag,
-    FileText,
-    FolderPlus,
-} from 'lucide-react';
+import { Edit, Trash2, Calendar, FileText, FolderPlus } from 'lucide-react';
 import opportunities from '@/routes/opportunities';
 import goals from '@/routes/goals';
 import projects from '@/routes/projects';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import {
-    Card,
-    CardContent,
-    CardHeader,
-    CardTitle,
-    CardDescription,
-} from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import type { BreadcrumbItem } from '@/types/navigation';
 import { useState } from 'react';

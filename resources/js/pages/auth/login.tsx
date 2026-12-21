@@ -77,9 +77,12 @@ export default function Login({ status, canResetPassword }: Props) {
                                     name="remember"
                                     tabIndex={3}
                                     type="checkbox"
-                                    className="size-[18px] rounded-xs border-outline text-primary accent-primary focus:ring-primary"
+                                    className="border-outline text-primary accent-primary focus:ring-primary size-[18px] rounded-xs"
                                 />
-                                <label className="form-label" htmlFor="remember">
+                                <label
+                                    className="form-label"
+                                    htmlFor="remember"
+                                >
                                     Remember me
                                 </label>
                             </div>
@@ -92,13 +95,13 @@ export default function Login({ status, canResetPassword }: Props) {
                                 data-test="login-button"
                             >
                                 {processing && (
-                                    <span className="size-4 animate-spin rounded-full border-2 border-on-primary/40 border-t-on-primary" />
+                                    <span className="border-on-primary/40 border-t-on-primary size-4 animate-spin rounded-full border-2" />
                                 )}
                                 Log in
                             </button>
                         </div>
 
-                        <div className="text-center text-body-medium text-on-surface-variant">
+                        <div className="text-body-medium text-on-surface-variant text-center">
                             Don't have an account?{' '}
                             <TextLink href={register()} tabIndex={5}>
                                 Sign up
@@ -109,7 +112,7 @@ export default function Login({ status, canResetPassword }: Props) {
             </Form>
 
             {status && (
-                <div className="mb-4 rounded-xs bg-primary-container px-4 py-3 text-center text-body-medium font-medium text-on-primary-container">
+                <div className="bg-primary-container text-body-medium text-on-primary-container mb-4 rounded-xs px-4 py-3 text-center font-medium">
                     {status}
                 </div>
             )}

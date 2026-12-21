@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Concerns\CascadesSoftDeletes;
 use App\Enums\QuestionDifficulty;
+use Carbon\CarbonInterface;
 use Database\Factories\QuestionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -21,6 +22,8 @@ use Illuminate\Support\Carbon;
  * @property QuestionDifficulty $difficulty
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property CarbonInterface|null $deleted_at
+ * @property string|null $deleted_batch
  * @property-read QuestionBank $questionBank
  *
  * @method static \Database\Factories\QuestionFactory factory($count = null, $state = [])

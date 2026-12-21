@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import { Link } from '@inertiajs/react';
 import { cn } from '@/lib/utils';
@@ -19,7 +19,7 @@ export function CrudPagination({ links }: { links: PaginationLink[] }) {
                 link.active ? (
                     <span
                         key={`${link.label}-${i}`}
-                        className="flex h-10 min-w-10 items-center justify-center rounded-full bg-secondary-container px-3 text-label-large text-on-secondary-container"
+                        className="bg-secondary-container text-label-large text-on-secondary-container flex h-10 min-w-10 items-center justify-center rounded-full px-3"
                     >
                         <PaginationLabel label={link.label} />
                     </span>
@@ -28,7 +28,7 @@ export function CrudPagination({ links }: { links: PaginationLink[] }) {
                         key={`${link.label}-${i}`}
                         href={link.url}
                         className={cn(
-                            'flex h-10 min-w-10 items-center justify-center rounded-full px-3 text-label-large text-on-surface-variant transition hover:bg-on-surface/8',
+                            'text-label-large text-on-surface-variant hover:bg-on-surface/8 flex h-10 min-w-10 items-center justify-center rounded-full px-3 transition',
                         )}
                     >
                         <PaginationLabel label={link.label} />
@@ -36,7 +36,7 @@ export function CrudPagination({ links }: { links: PaginationLink[] }) {
                 ) : (
                     <span
                         key={`${link.label}-${i}`}
-                        className="flex h-10 min-w-10 items-center justify-center px-3 text-label-large text-on-surface/40"
+                        className="text-label-large text-on-surface/40 flex h-10 min-w-10 items-center justify-center px-3"
                     >
                         <PaginationLabel label={link.label} />
                     </span>
