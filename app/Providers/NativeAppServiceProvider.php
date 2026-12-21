@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use Native\Desktop\Contracts\ProvidesPhpIni;
+use Native\Desktop\Facades\Menu;
 use Native\Desktop\Facades\Window;
 
 class NativeAppServiceProvider implements ProvidesPhpIni
@@ -13,12 +14,15 @@ class NativeAppServiceProvider implements ProvidesPhpIni
      */
     public function boot(): void
     {
+        Menu::create();
+
         Window::open()
             ->title(config('app.name'))
             ->width(1280)
             ->height(800)
             ->minWidth(960)
             ->minHeight(600)
+            ->hideMenu()
             ->rememberState();
     }
 
