@@ -1,7 +1,7 @@
 import { electronApp, optimizer } from '@electron-toolkit/utils';
 import { initialize } from '@electron/remote/main/index.js';
 import { ChildProcessWithoutNullStreams } from 'child_process';
-import CrossProcessExports, { app, powerMonitor, session } from 'electron';
+import CrossProcessExports, { app, powerMonitor, session, shell } from 'electron';
 import killSync from 'kill-sync';
 import { resolve } from 'path';
 import ps from 'ps-node';
@@ -23,6 +23,24 @@ import { PhpServerWatchdog, watchdogOptionsFromConfig } from './server/watchdog.
 // Workaround for CommonJS module
 import electronUpdater from 'electron-updater';
 const { autoUpdater } = electronUpdater;
+
+const EXTERNAL_LINK_PROTOCOLS = new Set(['http:', 'https:', 'mailto:', 'tel:']);
+
+function openExternalUrl(url: string): boolean {
+    try {
+        const parsed = new URL(url);
+
+        if (!EXTERNAL_LINK_PROTOCOLS.has(parsed.protocol)) {
+            return false;
+        }
+
+        void shell.openExternal(url);
+
+        return true;
+    } catch {
+        return false;
+    }
+}
 
 class NativePHP {
     processes: ChildProcessWithoutNullStreams[] = [];
@@ -105,6 +123,34 @@ class NativePHP {
         // see https://github.com/alex8088/electron-toolkit/tree/master/packages/utils
         app.on('browser-window-created', (_, window) => {
             optimizer.watchWindowShortcuts(window);
+
+            // Open external links (target="_blank", window.open, markdown links)
+            // in the user's default browser instead of a new Electron window.
+            window.webContents.setWindowOpenHandler(({ url }) => {
+                openExternalUrl(url);
+
+                return { action: 'deny' };
+            });
+
+            window.webContents.on('will-navigate', (event, url) => {
+                const currentUrl = window.webContents.getURL();
+
+                if (!currentUrl) {
+                    return;
+                }
+
+                try {
+                    if (new URL(url).origin === new URL(currentUrl).origin) {
+                        return;
+                    }
+                } catch {
+                    return;
+                }
+
+                if (openExternalUrl(url)) {
+                    event.preventDefault();
+                }
+            });
         });
 
         app.on('activate', function (event, hasVisibleWindows) {

@@ -107,7 +107,7 @@ export function MarkdownEditor({
             StarterKit.configure({
                 heading: { levels: [1, 2, 3] },
                 link: {
-                    openOnClick: false,
+                    openOnClick: true,
                     autolink: true,
                     defaultProtocol: 'https',
                 },

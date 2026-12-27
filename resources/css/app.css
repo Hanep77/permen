@@ -496,6 +496,7 @@
 .markdown-view .wmde-markdown a,
 .medium-editor-shell .ProseMirror a {
     color: var(--md-primary) !important;
+    cursor: pointer;
     text-decoration: underline;
     text-underline-offset: 2px;
 }

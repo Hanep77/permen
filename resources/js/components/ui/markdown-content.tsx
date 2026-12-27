@@ -20,7 +20,21 @@ export function MarkdownContent({
 
     return (
         <div data-color-mode={resolvedAppearance} className={cn('markdown-view', className)}>
-            <MDEditor.Markdown source={content} />
+            <MDEditor.Markdown
+                source={content}
+                components={{
+                    a: ({ href, children, ...props }) => (
+                        <a
+                            {...props}
+                            href={href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            {children}
+                        </a>
+                    ),
+                }}
+            />
         </div>
     );
 }
