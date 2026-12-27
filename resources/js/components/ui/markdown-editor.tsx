@@ -1,14 +1,18 @@
 "use client";
 
 import { useEffect, useMemo, useRef, type CSSProperties } from 'react';
-import { EditorContent, useEditor } from '@tiptap/react';
+import { EditorContent, useEditor, useEditorState } from '@tiptap/react';
 import { BubbleMenu } from '@tiptap/react/menus';
 import StarterKit from '@tiptap/starter-kit';
 import Placeholder from '@tiptap/extension-placeholder';
 import Image from '@tiptap/extension-image';
-import { Bold, Code, Heading1, Heading2, Italic, List, ListOrdered, Strikethrough, TextQuote, Unlink, Link as LinkIcon } from 'lucide-react';
+import { Table, TableCell, TableHeader, TableRow } from '@tiptap/extension-table';
+import { PluginKey, TextSelection } from '@tiptap/pm/state';
+import { Bold, Code, Heading1, Heading2, Italic, List, ListOrdered, Strikethrough, Table2, TextQuote, Trash2, Unlink, Link as LinkIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { htmlToMarkdown, markdownToHtml } from '@/lib/markdown';
+
+const bubbleMenuKey = new PluginKey('markdownEditorBubbleMenu');
 
 export interface MarkdownEditorProps {
     label?: string;
@@ -53,6 +57,29 @@ function ToolbarButton({
     );
 }
 
+function TableActionButton({
+    label,
+    title,
+    onClick,
+}: {
+    label: string;
+    title: string;
+    onClick: () => void;
+}) {
+    return (
+        <button
+            type="button"
+            title={title}
+            aria-label={title}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={onClick}
+            className="text-label-small text-on-surface-variant hover:bg-on-surface/10 focus-visible:ring-primary rounded-full px-2 py-1 transition-colors focus-visible:ring-2 focus-visible:outline-none"
+        >
+            {label}
+        </button>
+    );
+}
+
 export function MarkdownEditor({
     label,
     value,
@@ -69,6 +96,11 @@ export function MarkdownEditor({
     const onChangeRef = useRef(onChange);
     onChangeRef.current = onChange;
     const lastMarkdownRef = useRef(value ?? '');
+    const contextMenuPositionRef = useRef<{
+        x: number;
+        y: number;
+    } | null>(null);
+    const menuElementRef = useRef<HTMLDivElement | null>(null);
 
     const extensions = useMemo(
         () => [
@@ -86,6 +118,12 @@ export function MarkdownEditor({
                 emptyNodeClass: 'is-empty',
             }),
             Image,
+            Table.configure({
+                resizable: false,
+            }),
+            TableRow,
+            TableHeader,
+            TableCell,
         ],
         [placeholder],
     );
@@ -104,6 +142,59 @@ export function MarkdownEditor({
                 'aria-label': label ?? placeholder,
                 'aria-required': required ? 'true' : 'false',
             },
+            handleDOMEvents: {
+                contextmenu: (view, event) => {
+                    event.preventDefault();
+
+                    contextMenuPositionRef.current = {
+                        x: event.clientX,
+                        y: event.clientY,
+                    };
+
+                    const coords = view.posAtCoords({
+                        left: event.clientX,
+                        top: event.clientY,
+                    });
+
+                    if (coords) {
+                        const { state } = view;
+                        const { selection } = state;
+                        const isInsideSelection =
+                            coords.pos >= selection.from &&
+                            coords.pos <= selection.to;
+
+                        if (!isInsideSelection) {
+                            view.dispatch(
+                                state.tr.setSelection(
+                                    TextSelection.near(
+                                        state.doc.resolve(coords.pos),
+                                    ),
+                                ),
+                            );
+                        }
+                    }
+
+                    view.focus();
+                    view.dispatch(
+                        view.state.tr.setMeta(bubbleMenuKey, 'show'),
+                    );
+
+                    return true;
+                },
+                mousedown: (view, event) => {
+                    if (
+                        event.button === 0 &&
+                        contextMenuPositionRef.current
+                    ) {
+                        contextMenuPositionRef.current = null;
+                        view.dispatch(
+                            view.state.tr.setMeta(bubbleMenuKey, 'hide'),
+                        );
+                    }
+
+                    return false;
+                },
+            },
         },
         onUpdate: ({ editor: currentEditor }) => {
             const markdown = htmlToMarkdown(currentEditor.getHTML());
@@ -111,6 +202,13 @@ export function MarkdownEditor({
             onChangeRef.current(markdown);
         },
     });
+
+    const isTableActive =
+        useEditorState({
+            editor,
+            selector: ({ editor: currentEditor }) =>
+                currentEditor?.isActive('table') ?? false,
+        }) ?? false;
 
     useEffect(() => {
         if (!editor) {
@@ -134,6 +232,42 @@ export function MarkdownEditor({
         lastMarkdownRef.current = incoming;
         editor.commands.setContent(markdownToHtml(incoming), { emitUpdate: false });
     }, [editor, value]);
+
+    useEffect(() => {
+        if (!editor) {
+            return;
+        }
+
+        const handlePointerDown = (event: PointerEvent) => {
+            if (!contextMenuPositionRef.current) {
+                return;
+            }
+
+            const target = event.target as Node | null;
+
+            if (
+                target &&
+                (editor.view.dom.contains(target) ||
+                    menuElementRef.current?.contains(target))
+            ) {
+                return;
+            }
+
+            contextMenuPositionRef.current = null;
+            editor.view.dispatch(
+                editor.state.tr.setMeta(bubbleMenuKey, 'hide'),
+            );
+        };
+
+        document.addEventListener('pointerdown', handlePointerDown, true);
+
+        return () =>
+            document.removeEventListener(
+                'pointerdown',
+                handlePointerDown,
+                true,
+            );
+    }, [editor]);
 
     const setLink = () => {
         if (!editor) {
@@ -160,6 +294,18 @@ export function MarkdownEditor({
             : `https://${trimmed}`;
 
         editor.chain().focus().extendMarkRange('link').setLink({ href }).run();
+    };
+
+    const insertTable = () => {
+        if (!editor) {
+            return;
+        }
+
+        editor
+            .chain()
+            .focus()
+            .insertTable({ rows: 3, cols: 3, withHeaderRow: true })
+            .run();
     };
 
     const wrapperStyle = {
@@ -190,8 +336,78 @@ export function MarkdownEditor({
             >
                 {editor ? (
                     <BubbleMenu
+                        ref={menuElementRef}
                         editor={editor}
-                        options={{ placement: 'top', offset: 8 }}
+                        pluginKey={bubbleMenuKey}
+                        shouldShow={({
+                            editor: currentEditor,
+                            element,
+                            view,
+                            state,
+                            from,
+                            to,
+                        }) => {
+                            const isChildOfMenu = element.contains(
+                                document.activeElement,
+                            );
+
+                            if (
+                                !(view.hasFocus() || isChildOfMenu) ||
+                                !currentEditor.isEditable
+                            ) {
+                                return false;
+                            }
+
+                            if (contextMenuPositionRef.current) {
+                                return true;
+                            }
+
+                            if (state.selection.empty) {
+                                return false;
+                            }
+
+                            return (
+                                state.doc.textBetween(from, to).length > 0
+                            );
+                        }}
+                        getReferencedVirtualElement={() => {
+                            const position = contextMenuPositionRef.current;
+
+                            if (!position) {
+                                return null;
+                            }
+
+                            const rect = new DOMRect(
+                                position.x,
+                                position.y,
+                                0,
+                                0,
+                            );
+
+                            return {
+                                getBoundingClientRect: () => rect,
+                                getClientRects: () => [rect],
+                            };
+                        }}
+                        onClick={() => {
+                            if (!contextMenuPositionRef.current) {
+                                return;
+                            }
+
+                            contextMenuPositionRef.current = null;
+                            editor.view.dispatch(
+                                editor.state.tr.setMeta(bubbleMenuKey, 'hide'),
+                            );
+                        }}
+                        options={{
+                            placement: 'top',
+                            offset: 8,
+                            flip: true,
+                            shift: true,
+                            onHide: () => {
+                                contextMenuPositionRef.current = null;
+                            },
+                        }}
                         className="z-[80] flex items-center gap-0.5 rounded-full border border-outline-variant bg-surface-container-high p-1 shadow-elevation-2"
                     >
                         <ToolbarButton
@@ -284,6 +500,76 @@ export function MarkdownEditor({
                                 <Unlink className="size-4" />
                             </ToolbarButton>
                         ) : null}
+
+                        <span className="mx-0.5 h-5 w-px bg-outline-variant" />
+
+                        {isTableActive ? (
+                            <>
+                                <TableActionButton
+                                    label="+ Row"
+                                    title="Add row below"
+                                    onClick={() =>
+                                        editor
+                                            .chain()
+                                            .focus()
+                                            .addRowAfter()
+                                            .run()
+                                    }
+                                />
+                                <TableActionButton
+                                    label="+ Col"
+                                    title="Add column to the right"
+                                    onClick={() =>
+                                        editor
+                                            .chain()
+                                            .focus()
+                                            .addColumnAfter()
+                                            .run()
+                                    }
+                                />
+                                <TableActionButton
+                                    label="− Row"
+                                    title="Delete row"
+                                    onClick={() =>
+                                        editor
+                                            .chain()
+                                            .focus()
+                                            .deleteRow()
+                                            .run()
+                                    }
+                                />
+                                <TableActionButton
+                                    label="− Col"
+                                    title="Delete column"
+                                    onClick={() =>
+                                        editor
+                                            .chain()
+                                            .focus()
+                                            .deleteColumn()
+                                            .run()
+                                    }
+                                />
+                                <ToolbarButton
+                                    label="Delete table"
+                                    onClick={() =>
+                                        editor
+                                            .chain()
+                                            .focus()
+                                            .deleteTable()
+                                            .run()
+                                    }
+                                >
+                                    <Trash2 className="size-4" />
+                                </ToolbarButton>
+                            </>
+                        ) : (
+                            <ToolbarButton
+                                label="Insert table"
+                                onClick={insertTable}
+                            >
+                                <Table2 className="size-4" />
+                            </ToolbarButton>
+                        )}
                     </BubbleMenu>
                 ) : null}
 

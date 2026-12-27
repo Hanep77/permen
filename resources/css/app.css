@@ -605,6 +605,47 @@
     margin: 1.5em 0;
 }
 
+.medium-editor-shell .ProseMirror table {
+    border-collapse: collapse;
+    font-size: 0.9rem;
+    margin: 1em 0;
+    table-layout: fixed;
+    width: 100%;
+}
+
+.medium-editor-shell .ProseMirror th,
+.medium-editor-shell .ProseMirror td {
+    border: 1px solid var(--md-outline-variant);
+    min-width: 2.5rem;
+    padding: 0.5rem 0.75rem;
+    position: relative;
+    text-align: left;
+    vertical-align: top;
+}
+
+.medium-editor-shell .ProseMirror th {
+    background-color: var(--md-surface-container-high);
+    font-weight: 600;
+}
+
+.medium-editor-shell .ProseMirror th p,
+.medium-editor-shell .ProseMirror td p {
+    margin: 0 0 0.35em;
+}
+
+.medium-editor-shell .ProseMirror th p:last-child,
+.medium-editor-shell .ProseMirror td p:last-child {
+    margin-bottom: 0;
+}
+
+.medium-editor-shell .ProseMirror .selectedCell::after {
+    background-color: color-mix(in srgb, var(--md-primary) 12%, transparent);
+    content: '';
+    inset: 0;
+    pointer-events: none;
+    position: absolute;
+}
+
 .medium-editor-shell .ProseMirror-selectednode {
     outline: 2px solid var(--md-primary);
     border-radius: 0.25rem;
