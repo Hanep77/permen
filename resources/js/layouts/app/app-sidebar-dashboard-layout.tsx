@@ -244,7 +244,7 @@ export default function AppSidebarDashboardLayout({
         <div className="bg-surface text-on-surface min-h-screen">
             {/* M3 modal + standard navigation drawer */}
             <aside
-                className={`bg-surface-container-low fixed inset-y-0 left-0 z-50 flex flex-col rounded-r-lg transition-all duration-300 ease-in-out ${
+                className={`bg-surface-container-low fixed inset-y-0 left-0 z-50 flex flex-col transition-all duration-300 ease-in-out ${
                     isSidebarCollapsed ? 'w-20' : 'w-80'
                 } ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}
                 aria-label="Sidebar"
