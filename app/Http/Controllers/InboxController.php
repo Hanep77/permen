@@ -79,7 +79,8 @@ class InboxController extends Controller
         }
 
         $items = $itemsQuery
-            ->latest()
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
             ->paginate(10)
             ->withQueryString();
 

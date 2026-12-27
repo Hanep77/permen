@@ -235,6 +235,29 @@ test('inbox captures can be filtered by search and status', function () {
     expect($processed->status->value)->toBe('processed');
 });
 
+test('inbox lists the newest reports and captures first', function () {
+    $user = User::factory()->create();
+
+    $this->travelTo(Carbon::parse('2026-12-18 10:00:00'));
+    $older = InboxItem::factory()->for($user)->create(['title' => 'Older capture']);
+
+    $this->travelTo(Carbon::parse('2026-12-19 10:00:00'));
+    $newer = InboxItem::factory()->for($user)->create(['title' => 'Newer capture']);
+    $this->actingAs($user);
+
+    $this->get(route('inbox.index', ['status' => 'all']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('items.data.0.id', $newer->id)
+            ->where('items.data.1.id', $older->id)
+            ->where('reports', function ($reports): bool {
+                $occurredAt = $reports->pluck('occurred_at')->filter()->values()->all();
+                $sorted = $occurredAt;
+                rsort($sorted);
+
+                return $occurredAt === $sorted;
+            }));
+});
+
 test('inbox captures can be converted to todos and notes', function () {
     $this->travelTo(Carbon::parse('2026-12-19 10:00:00'));
 

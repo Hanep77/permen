@@ -53,6 +53,15 @@ class BuildInboxReports
         $severityRank = ['urgent' => 0, 'warning' => 1, 'info' => 2];
 
         usort($reports, function (array $first, array $second) use ($severityRank): int {
+            $occurredComparison = strcmp(
+                (string) ($second['occurred_at'] ?? ''),
+                (string) ($first['occurred_at'] ?? ''),
+            );
+
+            if ($occurredComparison !== 0) {
+                return $occurredComparison;
+            }
+
             $rankComparison = $severityRank[$first['severity']] <=> $severityRank[$second['severity']];
 
             return $rankComparison !== 0
