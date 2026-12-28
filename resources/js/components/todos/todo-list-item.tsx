@@ -17,7 +17,7 @@ export interface TodoListTodo {
     description: string;
     status: string;
     priority: string;
-    due_date: string;
+    due_date: string | null;
     project: RelatedRef | null;
     goal: RelatedRef | null;
     learning_item: RelatedRef | null;
@@ -226,7 +226,7 @@ export function TodoListItem({
     }, [todo.status]);
 
     const isDone = status === 'completed' || status === 'cancelled';
-    const due = dueInfo(todo.due_date, status);
+    const due = todo.due_date ? dueInfo(todo.due_date, status) : null;
     const showMeta =
         todo.priority !== 'low' ||
         todo.project !== null ||
@@ -325,18 +325,20 @@ export function TodoListItem({
                 aria-label={`Open ${todo.title}`}
                 className="focus-visible:ring-primary flex shrink-0 items-center gap-1 rounded-xs focus-visible:ring-2 focus-visible:outline-none"
             >
-                <span
-                    className={cn(
-                        'text-body-small inline-flex items-center gap-1 whitespace-nowrap',
-                        dueToneClass[due.tone],
-                    )}
-                >
-                    {due.tone === 'overdue' && (
-                        <span className="bg-error size-1.5 animate-pulse rounded-full" />
-                    )}
-                    <Calendar className="size-3.5" />
-                    {due.label}
-                </span>
+                {due ? (
+                    <span
+                        className={cn(
+                            'text-body-small inline-flex items-center gap-1 whitespace-nowrap',
+                            dueToneClass[due.tone],
+                        )}
+                    >
+                        {due.tone === 'overdue' && (
+                            <span className="bg-error size-1.5 animate-pulse rounded-full" />
+                        )}
+                        <Calendar className="size-3.5" />
+                        {due.label}
+                    </span>
+                ) : null}
                 <ChevronRight className="text-on-surface-variant size-5 opacity-30 transition-opacity group-hover:opacity-100 sm:opacity-0" />
             </Link>
         </li>

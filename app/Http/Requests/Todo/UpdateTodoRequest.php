@@ -27,7 +27,7 @@ class UpdateTodoRequest extends FormRequest
             'description' => ['sometimes', 'nullable', 'string'],
             'status' => ['sometimes', 'required', Rule::in(TodoStatus::values())],
             'priority' => ['sometimes', 'required', Rule::in(Priority::values())],
-            'due_date' => ['sometimes', 'required', 'date'],
+            'due_date' => ['sometimes', 'nullable', 'date'],
             'completed_at' => ['nullable', 'datetime'],
         ];
     }

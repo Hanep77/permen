@@ -28,7 +28,7 @@ class StoreTodoRequest extends FormRequest
             'description' => ['nullable', 'string'],
             'status' => ['required', Rule::in(TodoStatus::values())],
             'priority' => ['required', Rule::in(Priority::values())],
-            'due_date' => ['required', 'date'],
+            'due_date' => ['nullable', 'date'],
             'redirect' => ['nullable', Rule::in(['back', 'show', 'parent'])],
         ];
     }

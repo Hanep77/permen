@@ -30,7 +30,7 @@ export interface TodoFormTodo {
     description: string | null;
     status: string;
     priority: string;
-    due_date: string;
+    due_date: string | null;
 }
 
 export type TodoRedirectMode = 'back' | 'show' | 'parent';
@@ -64,14 +64,6 @@ interface TodoFormValues {
     status: string;
     priority: string;
     due_date: string;
-}
-
-function todayInputValue(): string {
-    const date = new Date();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-
-    return `${date.getFullYear()}-${month}-${day}`;
 }
 
 const statusOptions = [
@@ -113,7 +105,7 @@ function buildInitialValues(
         description: '',
         status: 'todo',
         priority: 'medium',
-        due_date: todayInputValue(),
+        due_date: '',
     };
 }
 
@@ -184,6 +176,11 @@ export function TodoForm({
         event.preventDefault();
 
         if (mode === 'edit' && todo) {
+            transform((values) => ({
+                ...values,
+                due_date: values.due_date === '' ? null : values.due_date,
+            }));
+
             put(todos.update(todo.id).url, {
                 preserveScroll: true,
                 onSuccess: () => onSuccess?.(),
@@ -203,6 +200,7 @@ export function TodoForm({
 
         transform((values) => ({
             ...values,
+            due_date: values.due_date === '' ? null : values.due_date,
             context,
             redirect: redirectMode,
         }));
@@ -259,14 +257,13 @@ export function TodoForm({
                 />
                 <div className="sm:col-span-2">
                     <Input
-                        label="Due Date"
+                        label="Due Date (Optional)"
                         type="date"
                         value={data.due_date}
                         onChange={(event) =>
                             setData('due_date', event.target.value)
                         }
                         error={errors.due_date}
-                        required
                     />
                 </div>
             </div>

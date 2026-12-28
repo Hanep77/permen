@@ -55,6 +55,32 @@ test('uncompleting a todo clears completed_at', function () {
     ]);
 });
 
+test('todo due date is optional and can be cleared', function () {
+    $user = toggleUser();
+    $this->actingAs($user);
+
+    $this->post(route('todos.store'), [
+        'title' => 'No due date todo',
+        'status' => 'todo',
+        'priority' => 'medium',
+    ])->assertRedirect();
+
+    $this->assertDatabaseHas('todos', [
+        'title' => 'No due date todo',
+        'due_date' => null,
+    ]);
+
+    $todo = toggleTodo($user);
+    expect($todo->due_date)->not->toBeNull();
+
+    $this->patch(route('todos.update', $todo), [
+        'title' => 'No due date anymore',
+        'due_date' => null,
+    ])->assertRedirect(route('todos.show', $todo));
+
+    expect($todo->fresh()->due_date)->toBeNull();
+});
+
 test('full update still redirects to the show page', function () {
     $user = toggleUser();
     $todo = toggleTodo($user);

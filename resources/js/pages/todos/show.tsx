@@ -25,7 +25,7 @@ interface Props {
         description: string;
         status: string;
         priority: string;
-        due_date: string;
+        due_date: string | null;
         completed_at?: string;
         project?: { id: number; title: string } | null;
         goal?: { id: number; title: string } | null;
@@ -223,10 +223,18 @@ export default function TodosShow({ todo }: Props) {
                                             Due Date
                                         </span>
                                         <span className="text-sm font-medium">
-                                            <Calendar className="mr-1 inline size-4" />
-                                            {new Date(
-                                                todo.due_date,
-                                            ).toLocaleDateString()}
+                                            {todo.due_date ? (
+                                                <>
+                                                    <Calendar className="mr-1 inline size-4" />
+                                                    {new Date(
+                                                        todo.due_date,
+                                                    ).toLocaleDateString()}
+                                                </>
+                                            ) : (
+                                                <span className="text-on-surface-variant font-normal">
+                                                    Not set
+                                                </span>
+                                            )}
                                         </span>
                                     </div>
                                     {todo.completed_at && (
