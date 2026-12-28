@@ -64,9 +64,9 @@ final class WorkspaceBackupSchema
                 enums: ['type' => LearningItemType::class],
             ),
             'notes' => self::definition(
-                columns: ['project_id', 'goal_id', 'title', 'content', 'created_at', 'updated_at'],
+                columns: ['project_id', 'goal_id', 'learning_item_id', 'title', 'content', 'created_at', 'updated_at'],
                 owned: true,
-                references: ['project_id' => 'projects', 'goal_id' => 'goals'],
+                references: ['project_id' => 'projects', 'goal_id' => 'goals', 'learning_item_id' => 'learning_items'],
             ),
             'resources' => self::definition(
                 columns: ['project_id', 'goal_id', 'learning_item_id', 'title', 'description', 'url', 'type', 'created_at', 'updated_at'],

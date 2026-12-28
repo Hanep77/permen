@@ -17,6 +17,7 @@ class NoteFactory extends Factory
             'user_id' => User::factory(),
             'project_id' => null,
             'goal_id' => null,
+            'learning_item_id' => null,
             'title' => fake()->sentence(3),
             'content' => fake()->paragraph(),
         ];

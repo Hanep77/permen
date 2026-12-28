@@ -88,6 +88,16 @@ class LearningItemController extends Controller
         ]);
     }
 
+    public function notes(LearningItem $learningItem): Response
+    {
+        $this->authorize('view', $learningItem);
+
+        return Inertia::render('learning-items/notes', [
+            'learningItem' => $this->learningItemWithCounts($learningItem),
+            'notes' => $learningItem->notes()->latest()->paginate(10),
+        ]);
+    }
+
     public function todos(LearningItem $learningItem): Response
     {
         $this->authorize('view', $learningItem);
@@ -154,6 +164,6 @@ class LearningItemController extends Controller
     private function learningItemWithCounts(LearningItem $learningItem): LearningItem
     {
         return $learningItem->load(['user', 'goal'])
-            ->loadCount(['todos', 'resources']);
+            ->loadCount(['notes', 'todos', 'resources']);
     }
 }

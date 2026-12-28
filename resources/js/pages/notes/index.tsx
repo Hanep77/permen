@@ -24,8 +24,10 @@ interface NoteRecord {
     content: string;
     project_id: number | null;
     goal_id: number | null;
+    learning_item_id: number | null;
     project: RelatedRef | null;
     goal: RelatedRef | null;
+    learning_item: RelatedRef | null;
     updated_at: string;
     created_at: string;
 }
@@ -34,6 +36,7 @@ interface Filters {
     search?: string;
     project_id?: string;
     goal_id?: string;
+    learning_item_id?: string;
     scope?: string;
 }
 
@@ -195,7 +198,9 @@ export default function NotesIndex({ notes: notesData, filters }: Props) {
                                                 {preview}
                                             </p>
                                         ) : null}
-                                        {note.project || note.goal ? (
+                                        {note.project ||
+                                        note.goal ||
+                                        note.learning_item ? (
                                             <div className="mt-3 flex flex-wrap gap-1.5">
                                                 {note.project ? (
                                                     <span className="bg-surface-container-high text-label-small text-on-surface-variant rounded-full px-2 py-0.5">
@@ -205,6 +210,14 @@ export default function NotesIndex({ notes: notesData, filters }: Props) {
                                                 {note.goal ? (
                                                     <span className="bg-surface-container-high text-label-small text-on-surface-variant rounded-full px-2 py-0.5">
                                                         {note.goal.title}
+                                                    </span>
+                                                ) : null}
+                                                {note.learning_item ? (
+                                                    <span className="bg-surface-container-high text-label-small text-on-surface-variant rounded-full px-2 py-0.5">
+                                                        {
+                                                            note.learning_item
+                                                                .title
+                                                        }
                                                     </span>
                                                 ) : null}
                                             </div>

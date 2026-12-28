@@ -9,6 +9,7 @@ import { Button, type ButtonProps } from '@/components/ui/button';
 export function NewNoteButton({
     projectId,
     goalId,
+    learningItemId,
     label = 'New Note',
     variant = 'filled',
     size = 'default',
@@ -17,6 +18,7 @@ export function NewNoteButton({
 }: {
     projectId?: number;
     goalId?: number;
+    learningItemId?: number;
     label?: string;
     variant?: ButtonProps['variant'];
     size?: ButtonProps['size'];
@@ -41,6 +43,10 @@ export function NewNoteButton({
 
         if (goalId) {
             query.goal_id = goalId;
+        }
+
+        if (learningItemId) {
+            query.learning_item_id = learningItemId;
         }
 
         router.post(

@@ -19,6 +19,7 @@ import {
 } from '@/components/learning-items/learning-item-layout';
 import { NewTodoButton } from '@/components/todos/todo-drawer';
 import { NewResourceButton } from '@/components/resources/resource-drawer';
+import { NewNoteButton } from '@/components/notes/new-note-button';
 import type { BreadcrumbItem } from '@/types/navigation';
 
 interface Props {
@@ -157,6 +158,11 @@ export default function LearningItemsShow({ learningItem }: Props) {
                             <CardTitle>Quick Actions</CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-3">
+                            <NewNoteButton
+                                learningItemId={learningItem.id}
+                                label="Add Note"
+                                className="w-full justify-start"
+                            />
                             <NewTodoButton
                                 preset={{
                                     learningItem: {
@@ -164,6 +170,7 @@ export default function LearningItemsShow({ learningItem }: Props) {
                                         title: learningItem.title,
                                     },
                                 }}
+                                variant="outline"
                                 label="Add Todo"
                                 className="w-full justify-start"
                             />

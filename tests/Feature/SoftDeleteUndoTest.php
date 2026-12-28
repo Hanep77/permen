@@ -198,6 +198,7 @@ test('deleting parented records returns to their parent tab', function () {
     $opportunity = Opportunity::factory()->for($user)->for($goal)->create();
     $projectNote = Note::factory()->for($user)->create(['project_id' => $project->id]);
     $goalNote = Note::factory()->for($user)->create(['goal_id' => $goal->id]);
+    $learningNote = Note::factory()->for($user)->create(['learning_item_id' => $learningItem->id]);
     $projectResource = Resource::factory()->for($user)->create(['project_id' => $project->id]);
     $goalResource = Resource::factory()->for($user)->create(['goal_id' => $goal->id]);
     $learningResource = Resource::factory()->for($user)->create(['learning_item_id' => $learningItem->id]);
@@ -207,6 +208,8 @@ test('deleting parented records returns to their parent tab', function () {
         ->assertRedirect(route('projects.notes', $project));
     $this->delete(route('notes.destroy', $goalNote))
         ->assertRedirect(route('goals.notes', $goal));
+    $this->delete(route('notes.destroy', $learningNote))
+        ->assertRedirect(route('learning-items.notes', $learningItem));
     $this->delete(route('resources.destroy', $projectResource))
         ->assertRedirect(route('projects.resources', $project));
     $this->delete(route('resources.destroy', $goalResource))

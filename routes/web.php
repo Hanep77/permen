@@ -74,6 +74,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::resource('notes', NoteController::class);
     Route::resource('resources', ResourceController::class);
     Route::resource('learning-items', LearningItemController::class)->names('learning-items');
+    Route::get('learning-items/{learning_item}/notes', [LearningItemController::class, 'notes'])->name('learning-items.notes');
     Route::get('learning-items/{learning_item}/todos', [LearningItemController::class, 'todos'])->name('learning-items.todos');
     Route::get('learning-items/{learning_item}/resources', [LearningItemController::class, 'resources'])->name('learning-items.resources');
 

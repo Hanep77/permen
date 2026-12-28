@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { cn } from '@/lib/utils';
 
-export type LearningItemTab = 'overview' | 'todos' | 'resources';
+export type LearningItemTab = 'overview' | 'notes' | 'todos' | 'resources';
 
 export interface LearningItemSummary {
     id: number;
@@ -21,6 +21,7 @@ export interface LearningItemSummary {
     created_at: string;
     goal?: { id: number; title: string } | null;
     user: { name: string };
+    notes_count: number;
     todos_count: number;
     resources_count: number;
 }
@@ -38,6 +39,11 @@ const tabs: Array<{
 }> = [
     { key: 'overview', label: 'Overview' },
     {
+        key: 'notes',
+        label: 'Notes',
+        count: (learningItem) => learningItem.notes_count,
+    },
+    {
         key: 'todos',
         label: 'Todos',
         count: (learningItem) => learningItem.todos_count,
@@ -51,6 +57,8 @@ const tabs: Array<{
 
 function tabHref(tab: LearningItemTab, learningItemId: number): string {
     switch (tab) {
+        case 'notes':
+            return learningItems.notes(learningItemId).url;
         case 'todos':
             return learningItems.todos(learningItemId).url;
         case 'resources':

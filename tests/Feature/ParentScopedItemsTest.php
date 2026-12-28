@@ -759,12 +759,14 @@ test('learning item overview exposes child module counts', function () {
     $learningItem = createLearningItem($user);
     $this->actingAs($user);
 
+    Note::create(['user_id' => $user->id, 'title' => 'Item note', 'content' => 'Body', 'learning_item_id' => $learningItem->id]);
     Todo::create([...todoPayload(['user_id' => $user->id, 'title' => 'Item todo', 'learning_item_id' => $learningItem->id])]);
     Resource::create([...resourcePayload(['user_id' => $user->id, 'title' => 'Item resource', 'learning_item_id' => $learningItem->id])]);
 
     $this->get(route('learning-items.show', $learningItem))
         ->assertInertia(fn (Assert $page) => $page
             ->component('learning-items/show')
+            ->where('learningItem.notes_count', 1)
             ->where('learningItem.todos_count', 1)
             ->where('learningItem.resources_count', 1));
 });
@@ -780,9 +782,16 @@ test('learning item module tabs only list items for the learning item', function
     foreach ([$learningItem, $otherItem] as $target) {
         $suffix = $target->title;
 
+        Note::create(['user_id' => $user->id, 'title' => "{$suffix} note", 'content' => 'Body', 'learning_item_id' => $target->id]);
         Todo::create([...todoPayload(['user_id' => $user->id, 'title' => "{$suffix} todo", 'learning_item_id' => $target->id])]);
         Resource::create([...resourcePayload(['user_id' => $user->id, 'title' => "{$suffix} resource", 'learning_item_id' => $target->id])]);
     }
+
+    $this->get(route('learning-items.notes', $learningItem))
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('learning-items/notes')
+            ->has('notes.data', 1)
+            ->where('notes.data.0.title', 'In item note'));
 
     $this->get(route('learning-items.todos', $learningItem))
         ->assertInertia(fn (Assert $page) => $page
@@ -803,6 +812,61 @@ test('learning item module tabs are forbidden for other users', function () {
     $learningItem = createLearningItem($owner);
     $this->actingAs($otherUser);
 
+    $this->get(route('learning-items.notes', $learningItem))->assertForbidden();
     $this->get(route('learning-items.todos', $learningItem))->assertForbidden();
     $this->get(route('learning-items.resources', $learningItem))->assertForbidden();
+});
+
+test('storing a note in learning item context links it and redirects to the learning item', function () {
+    $user = createUser();
+    $learningItem = createLearningItem($user);
+    $this->actingAs($user);
+
+    $response = $this->post(route('notes.store'), [
+        'title' => 'Learning note',
+        'content' => 'Body',
+        'learning_item_id' => $learningItem->id,
+        'context' => 'learning_item',
+    ]);
+
+    $response->assertRedirect(route('learning-items.notes', $learningItem));
+    $this->assertDatabaseHas('notes', [
+        'user_id' => $user->id,
+        'title' => 'Learning note',
+        'learning_item_id' => $learningItem->id,
+    ]);
+});
+
+test('storing a note without learning item context stays independent even with a tampered id', function () {
+    $user = createUser();
+    $learningItem = createLearningItem($user);
+    $this->actingAs($user);
+
+    $response = $this->post(route('notes.store'), [
+        'title' => 'Independent note',
+        'content' => 'Body',
+        'learning_item_id' => $learningItem->id,
+    ]);
+
+    $note = Note::firstWhere('title', 'Independent note');
+
+    expect($note->learning_item_id)->toBeNull();
+    $response->assertRedirect(route('notes.show', $note));
+});
+
+test('storing a note with another users learning item id fails validation', function () {
+    $user = createUser();
+    $otherUser = createUser();
+    $foreignItem = createLearningItem($otherUser);
+    $this->actingAs($user);
+
+    $response = $this->post(route('notes.store'), [
+        'title' => 'Foreign learning note',
+        'content' => 'Body',
+        'learning_item_id' => $foreignItem->id,
+        'context' => 'learning_item',
+    ]);
+
+    $response->assertInvalid('learning_item_id');
+    $this->assertDatabaseCount('notes', 0);
 });

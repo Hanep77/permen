@@ -60,6 +60,7 @@ function createBackupWorkspace(User $user): array
     $note = Note::factory()->for($user)->create([
         'project_id' => $project->id,
         'goal_id' => $goal->id,
+        'learning_item_id' => $learningItem->id,
         'title' => 'Backup note',
     ]);
     $resource = Resource::factory()->for($user)->create([
@@ -255,6 +256,7 @@ test('backup can be restored into another workspace with relationships intact', 
         ->and($learningItem->goal_id)->toBe($goal->id)
         ->and($note->project_id)->toBe($project->id)
         ->and($note->goal_id)->toBe($goal->id)
+        ->and($note->learning_item_id)->toBe($learningItem->id)
         ->and($resource->project_id)->toBe($project->id)
         ->and($resource->goal_id)->toBe($goal->id)
         ->and($resource->learning_item_id)->toBe($learningItem->id)

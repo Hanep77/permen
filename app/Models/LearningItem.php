@@ -31,6 +31,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $deleted_batch
  * @property-read User $user
  * @property-read Goal|null $goal
+ * @property-read Collection<int, Note> $notes
  * @property-read Collection<int, Todo> $todos
  * @property-read Collection<int, \App\Models\Resource> $resources
  *
@@ -71,6 +72,14 @@ class LearningItem extends Model
     }
 
     /**
+     * @return HasMany<Note, $this>
+     */
+    public function notes(): HasMany
+    {
+        return $this->hasMany(Note::class);
+    }
+
+    /**
      * @return HasMany<Todo, $this>
      */
     public function todos(): HasMany
@@ -91,7 +100,7 @@ class LearningItem extends Model
      */
     protected function cascadeDeleteRelations(): array
     {
-        return ['resources', 'todos'];
+        return ['notes', 'resources', 'todos'];
     }
 
     /**

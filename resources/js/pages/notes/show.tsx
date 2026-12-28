@@ -28,8 +28,10 @@ interface NoteRecord {
     content: string;
     project_id: number | null;
     goal_id: number | null;
+    learning_item_id: number | null;
     project?: { id: number; title: string } | null;
     goal?: { id: number; title: string } | null;
+    learning_item?: { id: number; title: string } | null;
     user?: { id: number; name: string };
     created_at: string;
     updated_at: string;
@@ -39,6 +41,7 @@ interface Props {
     note: NoteRecord;
     projects: ParentOption[];
     goals: ParentOption[];
+    learningItems: ParentOption[];
 }
 
 interface FormValues {
@@ -46,6 +49,7 @@ interface FormValues {
     content: string;
     projectId: string;
     goalId: string;
+    learningItemId: string;
 }
 
 interface NotePayload {
@@ -53,6 +57,7 @@ interface NotePayload {
     content: string;
     project_id: number | null;
     goal_id: number | null;
+    learning_item_id: number | null;
 }
 
 type SaveStatus = 'saved' | 'dirty' | 'saving' | 'error';
@@ -88,6 +93,8 @@ function buildPayload(values: FormValues): NotePayload {
         content: values.content,
         project_id: values.projectId === '' ? null : Number(values.projectId),
         goal_id: values.goalId === '' ? null : Number(values.goalId),
+        learning_item_id:
+            values.learningItemId === '' ? null : Number(values.learningItemId),
     };
 }
 
@@ -101,16 +108,25 @@ function valuesFromNote(note: NoteRecord): FormValues {
         content: note.content ?? '',
         projectId: note.project_id?.toString() ?? '',
         goalId: note.goal_id?.toString() ?? '',
+        learningItemId: note.learning_item_id?.toString() ?? '',
     };
 }
 
-export default function NotesShow({ note, projects, goals }: Props) {
+export default function NotesShow({
+    note,
+    projects,
+    goals,
+    learningItems,
+}: Props) {
     const initialValues = valuesFromNote(note);
 
     const [title, setTitle] = useState(initialValues.title);
     const [content, setContent] = useState(initialValues.content);
     const [projectId, setProjectId] = useState(initialValues.projectId);
     const [goalId, setGoalId] = useState(initialValues.goalId);
+    const [learningItemId, setLearningItemId] = useState(
+        initialValues.learningItemId,
+    );
     const [saveStatus, setSaveStatus] = useState<SaveStatus>('saved');
     const [fieldErrors, setFieldErrors] = useState<{
         title?: string;
@@ -127,7 +143,13 @@ export default function NotesShow({ note, projects, goals }: Props) {
     const savingRef = useRef(false);
     const pendingSaveRef = useRef(false);
 
-    latestRef.current = { title, content, projectId, goalId };
+    latestRef.current = {
+        title,
+        content,
+        projectId,
+        goalId,
+        learningItemId,
+    };
 
     const { delete: destroy, processing: deleting } = useForm({
         _method: 'delete',
@@ -280,6 +302,7 @@ export default function NotesShow({ note, projects, goals }: Props) {
         setContent(values.content);
         setProjectId(values.projectId);
         setGoalId(values.goalId);
+        setLearningItemId(values.learningItemId);
         setFieldErrors({});
         setSaveStatus('saved');
         setUpdatedAt(note.updated_at ?? '');
@@ -303,7 +326,13 @@ export default function NotesShow({ note, projects, goals }: Props) {
             return;
         }
 
-        const snapshot = buildSnapshot({ title, content, projectId, goalId });
+        const snapshot = buildSnapshot({
+            title,
+            content,
+            projectId,
+            goalId,
+            learningItemId,
+        });
 
         if (snapshot === lastSavedRef.current) {
             if (!savingRef.current) {
@@ -342,7 +371,7 @@ export default function NotesShow({ note, projects, goals }: Props) {
                 saveTimerRef.current = null;
             }
         };
-    }, [title, content, projectId, goalId, note.id, saveNote]);
+    }, [title, content, projectId, goalId, learningItemId, note.id, saveNote]);
 
     useEffect(() => {
         const handlePageHide = () => flushSave(true);
@@ -509,6 +538,24 @@ export default function NotesShow({ note, projects, goals }: Props) {
                                 {goals.map((goal) => (
                                     <option key={goal.id} value={goal.id}>
                                         {goal.title}
+                                    </option>
+                                ))}
+                            </select>
+                            <select
+                                value={learningItemId}
+                                onChange={(event) =>
+                                    setLearningItemId(event.target.value)
+                                }
+                                aria-label="Link to learning item"
+                                className="border-outline-variant bg-surface-container-low text-body-small text-on-surface-variant hover:border-outline focus:border-primary rounded-full border px-3 py-1 transition-colors outline-none"
+                            >
+                                <option value="">No learning item</option>
+                                {learningItems.map((learningItem) => (
+                                    <option
+                                        key={learningItem.id}
+                                        value={learningItem.id}
+                                    >
+                                        {learningItem.title}
                                     </option>
                                 ))}
                             </select>

@@ -37,6 +37,7 @@ test('deleting a parent cascades soft deletes and restoring restores the batch',
     $goalTodo = Todo::factory()->for($user)->create(['goal_id' => $goal->id]);
     $opportunity = Opportunity::factory()->for($user)->for($goal)->create();
     $learningItem = LearningItem::factory()->for($user)->for($goal)->create();
+    $learningNote = Note::factory()->for($user)->create(['learning_item_id' => $learningItem->id]);
     $resource = Resource::factory()->for($user)->create(['learning_item_id' => $learningItem->id]);
     $previouslyDeletedNote = Note::factory()->for($user)->create(['project_id' => $project->id]);
     $previouslyDeletedNote->delete();
@@ -44,14 +45,14 @@ test('deleting a parent cascades soft deletes and restoring restores the batch',
 
     $this->delete(route('goals.destroy', $goal))->assertRedirect(route('goals.index'));
 
-    foreach ([$goal, $project, $projectNote, $projectTodo, $goalTodo, $opportunity, $learningItem, $resource] as $model) {
+    foreach ([$goal, $project, $projectNote, $projectTodo, $goalTodo, $opportunity, $learningItem, $learningNote, $resource] as $model) {
         $this->assertSoftDeleted($model);
     }
     $this->assertSoftDeleted($previouslyDeletedNote);
 
     $this->post(route('restore', ['resource' => 'goals', 'id' => $goal->id]));
 
-    foreach ([$goal, $project, $projectNote, $projectTodo, $goalTodo, $opportunity, $learningItem, $resource] as $model) {
+    foreach ([$goal, $project, $projectNote, $projectTodo, $goalTodo, $opportunity, $learningItem, $learningNote, $resource] as $model) {
         $this->assertNotSoftDeleted($model);
     }
     $this->assertSoftDeleted($previouslyDeletedNote);
